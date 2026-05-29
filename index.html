@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+  <title>Noesis Ventures | Early-Stage Frontier Tech VC</title>
+  <meta name="description" content="Early-stage venture capital for AI, frontier technology, computational biology, and advanced engineering founders building world-shaping companies." />
+  <meta name="keywords" content="venture capital, early-stage venture capital, frontier technology fund, deep tech venture capital, AI venture capital, computational biology investors, advanced engineering fund, venture capital for startups, intelligent systems investors, seed stage investors" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="index.html" class="logo">
+  <img src="Pictures/N_logo.png" alt="Noesis Ventures Logo" class="logo-icon" />
+  <h1>OESIS VENTURES</h1>
+</a>
+
+
+    <!-- Mobile toggle -->
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+    </button>
+
+     <nav class="nav-links">
+  <ul>
+    <li><a href="about.html">About</a></li>
+    <li><a href="portfolio.html">Portfolio</a></li>
+    <li><a href="team.html">Team</a></li>
+    <li><a href="news.html">News</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+</nav>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="overlay">
+      <h2>WHERE INTELLIGENCE MEETS INNOVATION</h2>
+      <p>
+        Noesis Ventures backs founders at the intersection of science, engineering, and intelligence — those redefining how humanity interacts with technology. <br><br>
+        We believe the next industrial revolutions will emerge not from incremental change, but from deep insights — from noesis itself.
+      </p>
+     <a href="about.html" class="cta">Learn More About Us</a>
+    </div>
+  </section>
+
+  <!-- PORTFOLIO SECTION -->
+  <section class="portfolio">
+    <h3>PORTFOLIO HIGHLIGHTS</h3>
+    <div class="cards">
+      <div class="card">
+        <img src="Pictures/systems.png" alt="Autonomous Systems" />
+        <h4>Autonomous Systems</h4>
+        <p>Redefining physical intelligence.</p>
+      </div>
+      <div class="card">
+        <img src="Pictures/AI_chip.png" alt="AI Trust & Risk" />
+        <h4>AI Trust & Risk</h4>
+        <p>Securing the infrastructure of tomorrow.</p>
+      </div>
+      <div class="card">
+        <img src="Pictures/brain.png" alt="Computational Biology" />
+        <h4>Computational Biology</h4>
+        <p>Decoding life with machine intelligence.</p>
+      </div>
+    </div>
+     <a href="portfolio.html" class="cta">See Our Portfolio</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+       <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="team.html">Team</a>
+        <a href="news.html">News</a>
+        <a href="contact.html">Contact</a>
+        <a href="newsletter.html">Newsletter</a>
+      </div>
+      <div class="contact-info">
+        <p>📍 San Francisco</p>
+        <p>📧 contact@noesis.vc</p>
+        <div class="socials">
+          <a href="https://www.linkedin.com" target="_blank"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
+          <a href="https://x.com" target="_blank"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">© 2026 Noesis Ventures. All rights reserved.</p>
+  </footer>
+
+ <script>
+  (function () {
+    /* -----------------------------------------
+       1) GET THE NAVBAR ELEMENT
+       ----------------------------------------- */
+    const nav = document.querySelector('.navbar');
+
+    /* -----------------------------------------
+       2) ADD / REMOVE "scrolled" CLASS ON SCROLL
+          - When user scrolls down > 10px → navbar darkens
+          - When user goes back to top → navbar becomes transparent again
+       ----------------------------------------- */
+    const toggleScrolled = () => {
+      if (window.scrollY > 10) {
+        nav.classList.add('scrolled');
+      } else {
+        nav.classList.remove('scrolled');
+      }
+    };
+
+    // Run once on page load
+    toggleScrolled();
+
+    // Run every time the user scrolls
+    window.addEventListener('scroll', toggleScrolled, { passive: true });
+
+
+    /* -----------------------------------------
+       3) MOBILE NAV ELEMENTS
+       ----------------------------------------- */
+    const navToggle = document.querySelector('.nav-toggle');  // hamburger icon
+    const navLinks = document.querySelector('.nav-links');    // menu that slides open
+
+    /* -----------------------------------------
+       4) MOBILE MENU OPEN/CLOSE LOGIC
+       ----------------------------------------- */
+    if (navToggle && navLinks) {
+      navToggle.addEventListener('click', () => {
+
+        // Check whether menu is currently open (aria-expanded = "true")
+        const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+
+        // Flip the value: if it was "true", make it "false" and vice versa
+        navToggle.setAttribute('aria-expanded', String(!expanded));
+
+        // Show or hide the sliding mobile menu
+        navLinks.classList.toggle('nav-open');
+
+        // Prevent background scrolling when menu is open
+        document.body.classList.toggle('no-scroll', !expanded);
+      });
+
+
+      /* -----------------------------------------
+         5) RESET MOBILE MENU ON WINDOW RESIZE
+            - If screen becomes wider than 900px (desktop),
+              automatically close the mobile menu.
+         ----------------------------------------- */
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 900) {
+
+          // Make sure menu is closed
+          navLinks.classList.remove('nav-open');
+
+          // Reset hamburger icon to "closed" state
+          navToggle.setAttribute('aria-expanded', 'false');
+
+          // Re-enable scrolling
+          document.body.classList.remove('no-scroll');
+        }
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>

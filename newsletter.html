@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  />
+  <title>Newsletter | VC and Frontier Tech Insights</title>
+  <meta name="description" content="Subscribe to the Noesis Ventures newsletter for curated insights on venture capital, AI, frontier technology, startups, and deep tech trends." />
+  <meta name="keywords" content="venture capital newsletter, deep tech newsletter, AI startup insights, frontier technology updates, investor newsletter, startup founder newsletter, venture capital trends, computational biology insights, engineering innovation updates, emerging technology newsletter" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo">
+        <img src="Pictures/N_logo.png" alt="Noesis Ventures Logo" class="logo-icon" />
+        <h1>OESIS VENTURES</h1>
+    </a>
+
+    <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav class="nav-links">
+      <ul>
+        <li><a href="about.html">About</a></li>
+        <li><a href="portfolio.html">Portfolio</a></li>
+        <li><a href="team.html">Team</a></li>
+        <li><a href="news.html">News</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="newsletter-main">
+    <section class="newsletter-hero">
+      <h2 class="reveal">SUBSCRIBE TO OUR NEWSLETTER</h2>
+      <p class="reveal">
+        Neosis Ventures backs founders at the intersection of science, engineering, and
+        intelligence — those redefining how humanity interacts with technology.
+        We believe the next industrial revolutions will emerge not from incremental change,
+        but from deep insights — from noesis itself.
+      </p>
+    </section>
+
+    <section class="newsletter-form-section">
+      <h2 class="reveal">LET US KNOW ABOUT YOU</h2>
+
+      <form id="newsletterForm" class="newsletter-form reveal" novalidate>
+        <label>
+            <span class="label-text">Name</span>
+            <input type="text" name="name" required>
+        </label>
+
+        <label>
+            <span class="label-text">Surname</span>
+            <input type="text" name="surname" required>
+        </label>
+
+        <label>
+            <span class="label-text">Email</span>
+            <input type="email" name="email" required>
+        </label>
+
+        <label>
+            <span class="label-text">Company name</span>
+            <input type="text" name="company" required>
+        </label>
+
+        <label>
+            <span class="label-text">Role</span>
+            <input type="text" name="role" required>
+        </label>
+
+        <button type="submit" class="cta newsletter-submit">SUBMIT</button>
+
+        <div id="formMessage" class="form-message" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-links">
+        <a href="about.html">About</a>
+        <a href="portfolio.html">Portfolio</a>
+        <a href="team.html">Team</a>
+        <a href="news.html">News</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div class="contact-info">
+        <p>📍 San Francisco</p>
+        <p>📧 contact@noesis.vc</p>
+        <div class="socials">
+          <a href="https://www.linkedin.com" target="_blank"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
+          <a href="https://x.com" target="_blank"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">© 2026 Noesis Ventures. All rights reserved.</p>
+  </footer>
+
+   <script src="main.js" defer></script>
+
+<script>
+  const form = document.getElementById('newsletterForm');
+  const messageEl = document.getElementById('formMessage');
+
+  if (form && messageEl) {
+    const inputs = form.querySelectorAll('input');
+    const emailInput = form.querySelector('input[name="email"]');
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    // --- REAL-TIME VALIDATION WHILE USER TYPES ---
+    inputs.forEach(input => {
+      input.addEventListener('input', () => {
+        const value = input.value.trim();
+
+        if (input.name === 'email') {
+          if (value && emailPattern.test(value)) {
+            input.classList.remove('input-error');
+          } else {
+            input.classList.add('input-error');
+          }
+        } else {
+          if (value) {
+            input.classList.remove('input-error');
+          } else {
+            input.classList.add('input-error');
+          }
+        }
+      });
+    });
+
+    // --- INTEGRATED LIVE AJAX FORM SUBMISSION HANDLING ---
+    form.addEventListener('submit', (event) => {
+      event.preventDefault(); // Prevent standard page refresh
+
+      // Reset styles and notification boxes
+      messageEl.textContent = '';
+      messageEl.classList.remove('form-error', 'form-success');
+      inputs.forEach(i => i.classList.remove('input-error'));
+
+      let hasError = false;
+
+      // Ensure required validation mapping matches data
+      inputs.forEach(input => {
+        if (!input.value.trim()) {
+          input.classList.add('input-error');
+          hasError = true;
+        }
+      });
+
+      const email = emailInput?.value.trim();
+      if (!email || !emailPattern.test(email)) {
+        emailInput.classList.add('input-error');
+        hasError = true;
+      }
+
+      if (hasError) {
+        messageEl.textContent = 'Please fill in all fields and/or provide a valid email address.';
+        messageEl.classList.add('form-error');
+        return;
+      }
+
+      // Show temporary loading indicator
+      messageEl.textContent = 'Subscribing...';
+      messageEl.classList.add('form-success');
+
+      const formData = new FormData(form);
+
+      // Submit data to server handler script asynchronously
+      fetch('process_newsletter.php', {
+        method: 'POST',
+        body: formData
+      })
+      .then(response => response.json())
+      .then(data => {
+        messageEl.textContent = '';
+        messageEl.classList.remove('form-error', 'form-success');
+
+        if (data.success) {
+          messageEl.textContent = data.message;
+          messageEl.classList.add('form-success');
+          form.reset(); // Safely clear form values
+        } else {
+          messageEl.textContent = data.message;
+          messageEl.classList.add('form-error');
+        }
+      })
+      .catch(error => {
+        messageEl.textContent = 'An error occurred during transaction communication.';
+        messageEl.classList.add('form-error');
+      });
+    });
+  }
+</script>
+</body>
+</html>
