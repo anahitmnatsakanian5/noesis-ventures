@@ -1,6 +1,9 @@
 <?php
-session_start();
-define('ADMIN_PASSWORD', 'noesis2026');
+require_once __DIR__ . '/../auth_config.php';
+start_admin_session();
+
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOGIN_LOCK_SECONDS = 60;
 
 // Already logged in
 if (!empty($_SESSION['admin_logged_in'])) {
@@ -10,12 +13,26 @@ if (!empty($_SESSION['admin_logged_in'])) {
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (($_POST['password'] ?? '') === ADMIN_PASSWORD) {
+    $lockUntil = (int)($_SESSION['login_lock_until'] ?? 0);
+    if ($lockUntil > time()) {
+        $error = 'Too many failed attempts. Please wait ' . ($lockUntil - time()) . ' seconds and try again.';
+    } elseif (password_verify((string)($_POST['password'] ?? ''), ADMIN_PASSWORD_HASH)) {
+        session_regenerate_id(true);
         $_SESSION['admin_logged_in'] = true;
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        unset($_SESSION['login_attempts'], $_SESSION['login_lock_until']);
         header('Location: index.php');
         exit;
     } else {
-        $error = 'Incorrect password. Please try again.';
+        $_SESSION['login_attempts'] = (int)($_SESSION['login_attempts'] ?? 0) + 1;
+        sleep(1); // slow down guessing
+        if ($_SESSION['login_attempts'] >= MAX_LOGIN_ATTEMPTS) {
+            $_SESSION['login_lock_until'] = time() + LOGIN_LOCK_SECONDS;
+            $_SESSION['login_attempts'] = 0;
+            $error = 'Too many failed attempts. Please wait ' . LOGIN_LOCK_SECONDS . ' seconds and try again.';
+        } else {
+            $error = 'Incorrect password. Please try again.';
+        }
     }
 }
 ?>

@@ -1,15 +1,9 @@
 <?php
-session_start();
-if (empty($_SESSION['admin_logged_in'])) {
-    header('Location: login.php');
-    exit;
-}
-
-require_once '../config.php';
+require_once __DIR__ . '/_common.php'; // session, auth check, CSRF token, h(), jattr(), filters
 
 // ─── Active tab ─────────────────────────────────────────────────────────────
 $tab = $_GET['tab'] ?? 'submissions';
-if (!in_array($tab, ['submissions', 'newsletter', 'sectors', 'stages'])) {
+if (!in_array($tab, ['submissions', 'newsletter', 'sectors', 'stages'], true)) {
     $tab = 'submissions';
 }
 
@@ -17,31 +11,13 @@ if (!in_array($tab, ['submissions', 'newsletter', 'sectors', 'stages'])) {
 $allStages  = $pdo->query("SELECT * FROM Stage  ORDER BY stage_name")->fetchAll();
 $allSectors = $pdo->query("SELECT * FROM Sector ORDER BY sector_name")->fetchAll();
 
-// ─── SUBMISSIONS query with filters ─────────────────────────────────────────
-$sFilter      = $_GET['search']   ?? '';
-$stageFilter  = (int)($_GET['stage']    ?? 0);
-$sectorFilter = (int)($_GET['sector']   ?? 0);
-$teamMin      = $_GET['team_min'] !== '' ? (int)$_GET['team_min'] : null;
-$teamMax      = $_GET['team_max'] !== '' ? (int)$_GET['team_max'] : null;
-$dateFrom     = $_GET['date_from'] ?? '';
-$dateTo       = $_GET['date_to']   ?? '';
-
-$params = [];
-$where  = ['1=1'];
-
-if ($sFilter)      { $where[] = 'c.name LIKE ?';           $params[] = "%$sFilter%"; }
-if ($stageFilter)  { $where[] = 'st.stage_id = ?';         $params[] = $stageFilter; }
-if ($sectorFilter) { $where[] = 'sec.sector_id = ?';       $params[] = $sectorFilter; }
-if ($teamMin !== null) { $where[] = 's.team_size >= ?';    $params[] = $teamMin; }
-if ($teamMax !== null) { $where[] = 's.team_size <= ?';    $params[] = $teamMax; }
-if ($dateFrom)     { $where[] = 'DATE(s.submitted_at) >= ?'; $params[] = $dateFrom; }
-if ($dateTo)       { $where[] = 'DATE(s.submitted_at) <= ?'; $params[] = $dateTo; }
-
-$whereSQL = implode(' AND ', $where);
+// ─── SUBMISSIONS query with (validated) filters ─────────────────────────────
+[$whereSQL, $params, $sf] = submission_filters($_GET);
 
 $sql = "
     SELECT
-        s.submission_id, s.team_size, s.elevator_pitch,
+        s.submission_id, s.team_size, s.elevator_pitch, s.status, s.notes,
+        DATE_FORMAT(s.status_updated_at, '%d %b %Y %H:%i') AS status_updated_at,
         DATE_FORMAT(s.submitted_at, '%d %b %Y') AS submitted_at,
         c.company_id, c.name AS company_name, c.website,
         COALESCE(st.stage_name, '') AS stage_name,
@@ -67,21 +43,22 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $submissions = $stmt->fetchAll();
 
-// ─── NEWSLETTER query with filters ──────────────────────────────────────────
-$nSearch   = $_GET['nsearch']   ?? '';
-$nDateFrom = $_GET['ndate_from'] ?? '';
-$nDateTo   = $_GET['ndate_to']   ?? '';
+// Pipeline status counts (all submissions, unfiltered)
+$statusCounts = array_fill_keys(PIPELINE_STATUSES, 0);
+foreach ($pdo->query("SELECT status, COUNT(*) AS n FROM Submission GROUP BY status")->fetchAll() as $r) {
+    if (isset($statusCounts[$r['status']])) $statusCounts[$r['status']] = (int)$r['n'];
+}
 
-$nParams = [];
-$nWhere  = ['1=1'];
-if ($nSearch)   { $nWhere[] = '(first_name LIKE ? OR last_name LIKE ? OR email LIKE ? OR company_name LIKE ?)'; $nParams = array_merge($nParams, ["%$nSearch%","%$nSearch%","%$nSearch%","%$nSearch%"]); }
-if ($nDateFrom) { $nWhere[] = 'DATE(subscribed_at) >= ?'; $nParams[] = $nDateFrom; }
-if ($nDateTo)   { $nWhere[] = 'DATE(subscribed_at) <= ?'; $nParams[] = $nDateTo; }
-
-$nWhereSQL = implode(' AND ', $nWhere);
+// ─── NEWSLETTER query with (validated) filters ──────────────────────────────
+[$nWhereSQL, $nParams, $nf] = subscriber_filters($_GET);
 $nStmt = $pdo->prepare("SELECT * FROM Newsletter_Subscriber WHERE $nWhereSQL ORDER BY subscribed_at DESC");
 $nStmt->execute($nParams);
 $subscribers = $nStmt->fetchAll();
+
+function subscriber_state(array $s): string {
+    if (!empty($s['unsubscribed_at'])) return 'unsubscribed';
+    return !empty($s['is_confirmed']) ? 'confirmed' : 'pending';
+}
 
 // ─── SECTORS ────────────────────────────────────────────────────────────────
 $sectors = $pdo->query("
@@ -109,14 +86,18 @@ function filterUrl(array $override = []): string {
     return '?' . http_build_query(array_filter($params, fn($v) => $v !== '' && $v !== null));
 }
 
-function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
+// Query string for CSV export links (validated filters only)
+$subExportQs = http_build_query(array_filter(['type' => 'submissions'] + $sf, fn($v) => $v !== '' && $v !== null && $v !== 0));
+$nlExportQs  = http_build_query(array_filter(['type' => 'subscribers'] + $nf, fn($v) => $v !== '' && $v !== null));
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Noesis Ventures</title>
+  <meta name="csrf-token" content="<?= h($_SESSION['csrf_token']) ?>" />
+  <title>Submissions — Noesis Ventures Admin</title>
+  <link rel="stylesheet" href="admin.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -126,35 +107,6 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
       color: #1a1a1a;
       min-height: 100vh;
     }
-
-    /* ── Header ── */
-    .adm-header {
-      background: #1a1a2e;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 32px;
-      height: 56px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .adm-brand { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.06em; }
-    .adm-brand span { color: #c4963c; }
-    .btn-logout {
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #9ea4c0;
-      text-decoration: none;
-      padding: 6px 14px;
-      border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 3px;
-      transition: color 0.2s, border-color 0.2s;
-    }
-    .btn-logout:hover { color: #fff; border-color: #fff; }
 
     /* ── Tabs ── */
     .adm-tabs {
@@ -534,13 +486,9 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
 </head>
 <body>
 
-<!-- ── Header ── -->
-<header class="adm-header">
-  <div class="adm-brand">Noesis Ventures <span>· Admin</span></div>
-  <a href="logout.php" class="btn-logout">Log Out</a>
-</header>
+<?php admin_nav('submissions'); ?>
 
-<!-- ── Tabs ── -->
+<!-- ── Section tabs ── -->
 <nav class="adm-tabs">
   <a href="?tab=submissions" class="adm-tab <?= $tab==='submissions' ? 'active' : '' ?>">Submissions</a>
   <a href="?tab=newsletter"  class="adm-tab <?= $tab==='newsletter'  ? 'active' : '' ?>">Newsletter</a>
@@ -554,7 +502,17 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
 
   <div class="section-header">
     <div class="section-title">Startup Submissions <span class="section-count"><?= count($submissions) ?> result<?= count($submissions) !== 1 ? 's' : '' ?></span></div>
-    <button class="btn-add" onclick="openAddSubmission()">+ Add Submission</button>
+    <div class="header-actions">
+      <a class="btn-export" href="export.php?<?= h($subExportQs) ?>">Export CSV</a>
+      <button class="btn-add" onclick="openAddSubmission()">+ Add Submission</button>
+    </div>
+  </div>
+
+  <!-- Pipeline status counts (click to filter) -->
+  <div class="status-counts">
+    <?php foreach (PIPELINE_STATUSES as $stKey): ?>
+      <a class="status-count st-<?= h($stKey) ?> <?= $sf['status'] === $stKey ? 'active' : '' ?>" href="<?= h(filterUrl(['tab' => 'submissions', 'status' => $sf['status'] === $stKey ? '' : $stKey])) ?>"><?= h(ucfirst($stKey)) ?>: <?= (int)$statusCounts[$stKey] ?></a>
+    <?php endforeach; ?>
   </div>
 
   <!-- Filters -->
@@ -563,14 +521,14 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
     <div class="filter-bar">
       <div class="filter-group" style="min-width:180px;">
         <label>Company Name</label>
-        <input type="text" name="search" value="<?= h($_GET['search'] ?? '') ?>" placeholder="Search…" />
+        <input type="text" name="search" value="<?= h($sf['search']) ?>" placeholder="Search…" />
       </div>
       <div class="filter-group">
         <label>Stage</label>
         <select name="stage">
           <option value="">All Stages</option>
           <?php foreach ($allStages as $st): ?>
-            <option value="<?= $st['stage_id'] ?>" <?= (($_GET['stage'] ?? '') == $st['stage_id']) ? 'selected' : '' ?>><?= h($st['stage_name']) ?></option>
+            <option value="<?= (int)$st['stage_id'] ?>" <?= ($sf['stage'] === (int)$st['stage_id']) ? 'selected' : '' ?>><?= h($st['stage_name']) ?></option>
           <?php endforeach; ?>
         </select>
       </div>
@@ -579,25 +537,34 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
         <select name="sector">
           <option value="">All Sectors</option>
           <?php foreach ($allSectors as $sec): ?>
-            <option value="<?= $sec['sector_id'] ?>" <?= (($_GET['sector'] ?? '') == $sec['sector_id']) ? 'selected' : '' ?>><?= h($sec['sector_name']) ?></option>
+            <option value="<?= (int)$sec['sector_id'] ?>" <?= ($sf['sector'] === (int)$sec['sector_id']) ? 'selected' : '' ?>><?= h($sec['sector_name']) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select name="status">
+          <option value="">All Statuses</option>
+          <?php foreach (PIPELINE_STATUSES as $stKey): ?>
+            <option value="<?= h($stKey) ?>" <?= $sf['status'] === $stKey ? 'selected' : '' ?>><?= h(ucfirst($stKey)) ?></option>
           <?php endforeach; ?>
         </select>
       </div>
       <div class="filter-group" style="min-width:90px;">
         <label>Team Min</label>
-        <input type="number" name="team_min" min="1" value="<?= h($_GET['team_min'] ?? '') ?>" placeholder="e.g. 5" />
+        <input type="number" name="team_min" min="1" value="<?= h($sf['team_min'] ?? '') ?>" placeholder="e.g. 5" />
       </div>
       <div class="filter-group" style="min-width:90px;">
         <label>Team Max</label>
-        <input type="number" name="team_max" min="1" value="<?= h($_GET['team_max'] ?? '') ?>" placeholder="e.g. 50" />
+        <input type="number" name="team_max" min="1" value="<?= h($sf['team_max'] ?? '') ?>" placeholder="e.g. 50" />
       </div>
       <div class="filter-group">
         <label>Date From</label>
-        <input type="date" name="date_from" value="<?= h($_GET['date_from'] ?? '') ?>" />
+        <input type="date" name="date_from" value="<?= h($sf['date_from']) ?>" />
       </div>
       <div class="filter-group">
         <label>Date To</label>
-        <input type="date" name="date_to" value="<?= h($_GET['date_to'] ?? '') ?>" />
+        <input type="date" name="date_to" value="<?= h($sf['date_to']) ?>" />
       </div>
       <div class="filter-actions">
         <button type="submit" class="btn-filter">Apply</button>
@@ -614,6 +581,7 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
           <th>Company</th>
           <th>Sector</th>
           <th>Stage</th>
+          <th>Status</th>
           <th>Team Size</th>
           <th>Primary Contact</th>
           <th>Submitted</th>
@@ -622,32 +590,46 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
       </thead>
       <tbody>
         <?php if (!$submissions): ?>
-          <tr class="empty-row"><td colspan="8">No submissions found.</td></tr>
+          <tr class="empty-row"><td colspan="9">No submissions found.</td></tr>
         <?php else: ?>
           <?php foreach ($submissions as $i => $row): ?>
           <tr>
-            <td><button class="btn-expand" onclick="toggleDetail(<?= $i ?>)" title="Show details">▸</button></td>
-            <td><strong><?= h($row['company_name']) ?></strong><?php if ($row['website']): ?><br><a href="<?= h($row['website']) ?>" target="_blank" style="font-size:0.78rem;color:#3d30a0;"><?= h($row['website']) ?></a><?php endif; ?></td>
+            <td><button class="btn-expand" onclick="toggleDetail(<?= (int)$i ?>)" title="Show details">▸</button></td>
+            <td><strong><?= h($row['company_name']) ?></strong><?php if ($row['website']): ?><br><a href="<?= h(preg_match('~^https?://~i', $row['website']) ? $row['website'] : '#') ?>" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;color:#3d30a0;"><?= h($row['website']) ?></a><?php endif; ?></td>
             <td><?php if ($row['sector_name']): ?><span class="badge"><?= h($row['sector_name']) ?></span><?php else: ?><span style="color:#bbb">—</span><?php endif; ?></td>
             <td><?php if ($row['stage_name']): ?><span class="badge badge-gold"><?= h($row['stage_name']) ?></span><?php else: ?><span style="color:#bbb">—</span><?php endif; ?></td>
+            <td>
+              <span class="badge st-<?= h($row['status']) ?>" id="stbadge-<?= (int)$row['submission_id'] ?>"><?= h($row['status']) ?></span>
+              <select class="status-select" onchange="updateStatus(<?= (int)$row['submission_id'] ?>, this)" aria-label="Change status">
+                <?php foreach (PIPELINE_STATUSES as $stKey): ?>
+                  <option value="<?= h($stKey) ?>" <?= $row['status'] === $stKey ? 'selected' : '' ?>><?= h(ucfirst($stKey)) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </td>
             <td><?= $row['team_size'] ? h($row['team_size']) : '<span style="color:#bbb">—</span>' ?></td>
             <td><?= h($row['founder_name']) ?><?php if ($row['founder_email']): ?><br><span style="font-size:0.8rem;color:#666"><?= h($row['founder_email']) ?></span><?php endif; ?></td>
             <td style="white-space:nowrap;color:#666;font-size:0.84rem;"><?= h($row['submitted_at']) ?></td>
             <td>
               <div class="actions">
-                <button class="btn-edit" onclick='openEditSubmission(<?= json_encode($row) ?>)'>Edit</button>
-                <button class="btn-delete" onclick="deleteSubmission(<?= $row['company_id'] ?>, this)">Delete</button>
+                <button class="btn-edit" onclick='openEditSubmission(<?= jattr($row) ?>)'>Edit</button>
+                <button class="btn-delete" onclick="deleteSubmission(<?= (int)$row['company_id'] ?>, this)">Delete</button>
               </div>
             </td>
           </tr>
-          <tr class="detail-row" id="detail-<?= $i ?>">
-            <td colspan="8">
+          <tr class="detail-row" id="detail-<?= (int)$i ?>">
+            <td colspan="9">
               <div class="detail-grid">
                 <div class="detail-field"><strong>HQ</strong><?= h($row['hq_city'] . ', ' . $row['hq_country']) ?></div>
                 <div class="detail-field"><strong>Year Founded</strong><?= h($row['year_founded'] ?? '—') ?></div>
                 <div class="detail-field"><strong>Founder Role</strong><?= h($row['founder_role'] ?: '—') ?></div>
                 <div class="detail-field"><strong>Founder Location</strong><?= h($row['founder_city'] . ', ' . $row['founder_country']) ?></div>
+                <div class="detail-field"><strong>Status Updated</strong><span id="stupd-<?= (int)$row['submission_id'] ?>"><?= h($row['status_updated_at'] ?: '—') ?></span></div>
                 <div class="detail-field pitch-text"><strong>Elevator Pitch</strong><?= h($row['elevator_pitch'] ?: '—') ?></div>
+                <div class="detail-field notes-box">
+                  <strong>Internal Notes</strong>
+                  <textarea id="notes-<?= (int)$row['submission_id'] ?>" maxlength="5000" placeholder="Private notes (not visible to founders)"><?= h($row['notes'] ?? '') ?></textarea>
+                  <button class="btn-edit" onclick="saveNotes(<?= (int)$row['submission_id'] ?>, this)">Save Notes</button>
+                </div>
               </div>
             </td>
           </tr>
@@ -661,7 +643,10 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
 
   <div class="section-header">
     <div class="section-title">Newsletter Subscribers <span class="section-count"><?= count($subscribers) ?> result<?= count($subscribers) !== 1 ? 's' : '' ?></span></div>
-    <button class="btn-add" onclick="openAddSubscriber()">+ Add Subscriber</button>
+    <div class="header-actions">
+      <a class="btn-export" href="export.php?<?= h($nlExportQs) ?>">Export CSV</a>
+      <button class="btn-add" onclick="openAddSubscriber()">+ Add Subscriber</button>
+    </div>
   </div>
 
   <form method="GET" action="">
@@ -669,15 +654,24 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
     <div class="filter-bar">
       <div class="filter-group" style="min-width:220px;">
         <label>Search (name, email, company)</label>
-        <input type="text" name="nsearch" value="<?= h($_GET['nsearch'] ?? '') ?>" placeholder="Search…" />
+        <input type="text" name="nsearch" value="<?= h($nf['nsearch']) ?>" placeholder="Search…" />
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select name="nstate">
+          <option value="">All</option>
+          <?php foreach (SUBSCRIBER_STATES as $stKey): ?>
+            <option value="<?= h($stKey) ?>" <?= $nf['nstate'] === $stKey ? 'selected' : '' ?>><?= h(ucfirst($stKey)) ?></option>
+          <?php endforeach; ?>
+        </select>
       </div>
       <div class="filter-group">
         <label>Date From</label>
-        <input type="date" name="ndate_from" value="<?= h($_GET['ndate_from'] ?? '') ?>" />
+        <input type="date" name="ndate_from" value="<?= h($nf['ndate_from']) ?>" />
       </div>
       <div class="filter-group">
         <label>Date To</label>
-        <input type="date" name="ndate_to" value="<?= h($_GET['ndate_to'] ?? '') ?>" />
+        <input type="date" name="ndate_to" value="<?= h($nf['ndate_to']) ?>" />
       </div>
       <div class="filter-actions">
         <button type="submit" class="btn-filter">Apply</button>
@@ -694,13 +688,14 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
           <th>Email</th>
           <th>Company</th>
           <th>Role</th>
+          <th>Status</th>
           <th>Subscribed</th>
           <th>Actions</th>
         </tr>
       </thead>
       <tbody>
         <?php if (!$subscribers): ?>
-          <tr class="empty-row"><td colspan="6">No subscribers found.</td></tr>
+          <tr class="empty-row"><td colspan="7">No subscribers found.</td></tr>
         <?php else: ?>
           <?php foreach ($subscribers as $sub): ?>
           <tr>
@@ -708,11 +703,13 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
             <td><?= h($sub['email']) ?></td>
             <td><?= h($sub['company_name'] ?: '—') ?></td>
             <td><?= h($sub['role'] ?: '—') ?></td>
-            <td style="color:#666;font-size:0.84rem;white-space:nowrap;"><?= date('d M Y', strtotime($sub['subscribed_at'])) ?></td>
+            <?php $subState = subscriber_state($sub); ?>
+            <td><span class="badge stu-<?= h($subState) ?>"><?= h(ucfirst($subState)) ?></span></td>
+            <td style="color:#666;font-size:0.84rem;white-space:nowrap;"><?= h(date('d M Y', strtotime($sub['subscribed_at']))) ?></td>
             <td>
               <div class="actions">
-                <button class="btn-edit" onclick='openEditSubscriber(<?= json_encode($sub) ?>)'>Edit</button>
-                <button class="btn-delete" onclick="deleteSubscriber(<?= $sub['subscriber_id'] ?>, this)">Delete</button>
+                <button class="btn-edit" onclick='openEditSubscriber(<?= jattr(array_diff_key($sub, ["token" => 1])) ?>)'>Edit</button>
+                <button class="btn-delete" onclick="deleteSubscriber(<?= (int)$sub['subscriber_id'] ?>, this)">Delete</button>
               </div>
             </td>
           </tr>
@@ -746,11 +743,11 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
           <?php foreach ($sectors as $sec): ?>
           <tr>
             <td><?= h($sec['sector_name']) ?></td>
-            <td><span class="badge"><?= $sec['company_count'] ?></span></td>
+            <td><span class="badge"><?= (int)$sec['company_count'] ?></span></td>
             <td>
               <div class="actions">
-                <button class="btn-edit" onclick='openEditSector(<?= $sec['sector_id'] ?>, <?= json_encode($sec['sector_name']) ?>)'>Rename</button>
-                <button class="btn-delete" onclick="deleteSector(<?= $sec['sector_id'] ?>, this)">Delete</button>
+                <button class="btn-edit" onclick='openEditSector(<?= (int)$sec['sector_id'] ?>, <?= jattr($sec['sector_name']) ?>)'>Rename</button>
+                <button class="btn-delete" onclick="deleteSector(<?= (int)$sec['sector_id'] ?>, this)">Delete</button>
               </div>
             </td>
           </tr>
@@ -784,11 +781,11 @@ function h(string $s): string { return htmlspecialchars($s, ENT_QUOTES); }
           <?php foreach ($stages as $st): ?>
           <tr>
             <td><?= h($st['stage_name']) ?></td>
-            <td><span class="badge badge-gold"><?= $st['submission_count'] ?></span></td>
+            <td><span class="badge badge-gold"><?= (int)$st['submission_count'] ?></span></td>
             <td>
               <div class="actions">
-                <button class="btn-edit" onclick='openEditStage(<?= $st['stage_id'] ?>, <?= json_encode($st['stage_name']) ?>)'>Rename</button>
-                <button class="btn-delete" onclick="deleteStage(<?= $st['stage_id'] ?>, this)">Delete</button>
+                <button class="btn-edit" onclick='openEditStage(<?= (int)$st['stage_id'] ?>, <?= jattr($st['stage_name']) ?>)'>Rename</button>
+                <button class="btn-delete" onclick="deleteStage(<?= (int)$st['stage_id'] ?>, this)">Delete</button>
               </div>
             </td>
           </tr>
@@ -963,6 +960,7 @@ function filterTable(tableId, query) {
 // ── Generic AJAX post to actions.php ─────────────────────────────
 async function postAction(data) {
   const fd = new FormData();
+  fd.append('csrf_token', document.querySelector('meta[name="csrf-token"]').content);
   for (const [k, v] of Object.entries(data)) fd.append(k, v ?? '');
   const res = await fetch('actions.php', { method: 'POST', body: fd });
   return res.json();
@@ -1070,6 +1068,35 @@ async function deleteSubmission(companyId, btn) {
   } else {
     toast(res.message, 'error');
   }
+}
+
+// Pipeline status + notes
+async function updateStatus(id, sel) {
+  const prev = sel.dataset.prev || sel.querySelector('option[selected]')?.value;
+  try {
+    const res = await postAction({ action: 'update_status', submission_id: id, status: sel.value });
+    if (res.success) {
+      const badge = document.getElementById('stbadge-' + id);
+      badge.className = 'badge st-' + sel.value;
+      badge.textContent = sel.value;
+      const upd = document.getElementById('stupd-' + id);
+      if (upd && res.updated_at) upd.textContent = res.updated_at;
+      toast('Status updated.');
+      setTimeout(() => location.reload(), 700); // refresh counts
+    } else {
+      toast(res.message, 'error');
+      if (prev) sel.value = prev;
+    }
+  } catch (e) { toast('Network error. Please try again.', 'error'); }
+}
+
+async function saveNotes(id, btn) {
+  btn.disabled = true;
+  try {
+    const res = await postAction({ action: 'save_notes', submission_id: id, notes: document.getElementById('notes-' + id).value });
+    toast(res.message, res.success ? 'success' : 'error');
+  } catch (e) { toast('Network error. Please try again.', 'error'); }
+  btn.disabled = false;
 }
 
 // ─────────────────────────────────────────────────────────────────

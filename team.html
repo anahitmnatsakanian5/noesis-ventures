@@ -9,19 +9,29 @@
   <title>Team | Deep Tech Investors and Operating Experts</title>
   <meta name="description" content="Meet the Noesis Ventures team of investors, operators, and researchers supporting founders across AI, biology, engineering, and frontier tech." />
   <meta name="keywords" content="venture capital team, venture capital partners, deep tech investors, AI investors, biotech venture capital team, startup investment partners, frontier technology investors, early-stage VC team, venture capital leadership, operator-investor team" />
+  <link rel="icon" type="image/png" href="Pictures/N_logo.png" />
+  <meta name="theme-color" content="#0a1020" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Noesis Ventures" />
+  <meta property="og:title" content="Team | Deep Tech Investors and Operating Experts" />
+  <meta property="og:description" content="Meet the Noesis Ventures team of investors, operators, and researchers supporting founders across AI, biology, engineering, and frontier tech." />
+  <meta property="og:image" content="Pictures/N_logo.png" />
+  <meta name="twitter:card" content="summary" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Lora:wght@400;500;600&display=swap"
     rel="stylesheet"
   >
 
   <!-- Styles -->
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="content.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <!-- NAVBAR -->
   <header class="navbar">
     <a href="index.html" class="logo">
@@ -39,20 +49,21 @@
       <ul>
         <li><a href="about.html">About</a></li>
         <li><a href="portfolio.html">Portfolio</a></li>
-        <li><a href="team.html" class="active">Team</a></li>
+        <li><a href="team.html" class="active" aria-current="page">Team</a></li>
         <li><a href="news.html">News</a></li>
+        <li><a href="careers.html">Careers</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="team-main">
+  <main id="main" class="team-main">
     <!-- HERO / INTRO -->
     <section class="team-hero">
       <div class="team-hero-inner">
         <h2 class="reveal">OUR TEAM</h2>
         <p class="reveal">
-          Neosis Ventures is led by operators, researchers, and investors who have spent their careers
+          Noesis Ventures is led by operators, researchers, and investors who have spent their careers
           building at the frontiers of advanced technology. Our team brings experience across AI,
           engineering, computational biology, and company formation — enabling us to support
           founders with both strategic clarity and deep technical perspective.
@@ -66,7 +77,7 @@
         <!-- ANIKA -->
         <article class="person-card reveal">
           <div class="person-photo">
-            <img src="Pictures/Anika.jpg" alt="Anika Gupta">
+            <img loading="lazy" decoding="async" src="Pictures/Anika.jpg" alt="Anika Gupta">
           </div>
           <h3>ANIKA GUPTA</h3>
           <p class="person-role">PRINCIPAL</p>
@@ -84,7 +95,7 @@
         <!-- ANTHONY -->
         <article class="person-card reveal">
           <div class="person-photo">
-            <img src="Pictures/Anthony.jpg" alt="Anthony Philip">
+            <img loading="lazy" decoding="async" src="Pictures/Anthony.jpg" alt="Anthony Philip">
           </div>
           <h3>ANTHONY PHILIP</h3>
           <p class="person-role">CEO</p>
@@ -101,7 +112,7 @@
         <!-- BEN -->
         <article class="person-card reveal">
           <div class="person-photo">
-            <img src="Pictures/Ben.jpg" alt="Ben Robbins">
+            <img loading="lazy" decoding="async" src="Pictures/Ben.jpg" alt="Ben Robbins">
           </div>
           <h3>BEN ROBBINS</h3>
           <p class="person-role">GENERAL PARTNER</p>
@@ -119,7 +130,7 @@
         <!-- BRENDAN -->
         <article class="person-card reveal">
           <div class="person-photo">
-            <img src="Pictures/Brendan.jpg" alt="Brendan Bulik">
+            <img loading="lazy" decoding="async" src="Pictures/Brendan.jpg" alt="Brendan Bulik">
           </div>
           <h3>BRENDAN BULIK</h3>
           <p class="person-role">MANAGING PARTNER</p>
@@ -136,7 +147,7 @@
         <!-- CATHY -->
         <article class="person-card reveal">
           <div class="person-photo">
-            <img src="Pictures/Cathy.jpeg" alt="Cathy Friedman">
+            <img loading="lazy" decoding="async" src="Pictures/Cathy.jpeg" alt="Cathy Friedman">
           </div>
           <h3>CATHY FRIEDMAN</h3>
           <p class="person-role">EXECUTIVE VENTURE PARTNER</p>
@@ -153,7 +164,7 @@
         <!-- CRYSTAL -->
         <article class="person-card reveal">
           <div class="person-photo">
-            <img src="Pictures/Crystal.jpg" alt="Crystal Huang">
+            <img loading="lazy" decoding="async" src="Pictures/Crystal.jpg" alt="Crystal Huang">
           </div>
           <h3>CRYSTAL HUANG</h3>
           <p class="person-role">GENERAL PARTNER</p>
@@ -178,15 +189,18 @@
         <a href="portfolio.html">Portfolio</a>
         <a href="team.html">Team</a>
         <a href="news.html">News</a>
+        <a href="careers.html">Careers</a>
         <a href="contact.html">Contact</a>
         <a href="newsletter.html">Newsletter</a>
+        <a href="privacy.html">Privacy</a>
+        <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button>
       </div>
       <div class="contact-info">
         <p>📍 San Francisco</p>
         <p>📧 contact@noesis.vc</p>
         <div class="socials">
-          <a href="https://www.linkedin.com"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn" target="_blank"></a>
-          <a href="https://x.com"><img src="Pictures/x.jpg" alt="X (Twitter)" target="_blank"></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
         </div>
       </div>
     </div>
@@ -195,6 +209,9 @@
 
   <!-- JS: navbar + scroll reveal -->
 <script src="main.js" defer></script>
+  <script src="content.js" defer></script>
+  <script src="cookies.js" defer></script>
+  <script src="analytics.js" defer></script>
 
 </body>
 </html>

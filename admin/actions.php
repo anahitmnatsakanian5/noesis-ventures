@@ -1,16 +1,28 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config.php';
+start_admin_session();
+header('Content-Type: application/json');
+
+// Exception whose message is safe to show to the admin user.
+class UserError extends Exception {}
+
 if (empty($_SESSION['admin_logged_in'])) {
     http_response_code(403);
     echo json_encode(['success' => false, 'message' => 'Not authenticated.']);
     exit;
 }
 
-require_once '../config.php';
-header('Content-Type: application/json');
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo json_encode(['success' => false, 'message' => 'Invalid request method.']);
+    exit;
+}
+
+// CSRF check: token from POST field or X-CSRF-Token header
+$sentToken = $_POST['csrf_token'] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
+$sessToken = $_SESSION['csrf_token'] ?? '';
+if (!is_string($sentToken) || $sessToken === '' || !hash_equals($sessToken, $sentToken)) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'Invalid or missing security token. Please reload the page.']);
     exit;
 }
 
@@ -43,7 +55,7 @@ try {
             $fnCity         = trim($_POST['founder_city']    ?? '');
 
             if (!$companyName || !$fnEmail) {
-                throw new Exception('Company name and founder email are required.');
+                throw new UserError('Company name and founder email are required.');
             }
 
             // Company
@@ -127,7 +139,7 @@ try {
             $pitch          = trim($_POST['elevator_pitch']  ?? '');
 
             if (!$submissionId || !$companyId) {
-                throw new Exception('Missing required IDs.');
+                throw new UserError('Missing required IDs.');
             }
 
             // Update Company
@@ -183,11 +195,39 @@ try {
 
         case 'delete_submission':
             $companyId = (int)($_POST['company_id'] ?? 0);
-            if (!$companyId) throw new Exception('Missing company ID.');
+            if (!$companyId) throw new UserError('Missing company ID.');
             // Deleting the company cascades to: Company_HQ, Company_Sector, Company_Founder, Submission
             $stmt = $pdo->prepare("DELETE FROM Company WHERE company_id = ?");
             $stmt->execute([$companyId]);
             echo json_encode(['success' => true, 'message' => 'Submission deleted.']);
+            break;
+
+        // ============================================================
+        // DEAL PIPELINE
+        // ============================================================
+
+        case 'update_status':
+            $submissionId = (int)($_POST['submission_id'] ?? 0);
+            $status       = $_POST['status'] ?? '';
+            if (!$submissionId) throw new UserError('Missing submission ID.');
+            if (!is_string($status) || !in_array($status, ['new', 'reviewing', 'meeting', 'passed', 'invested'], true)) {
+                throw new UserError('Invalid status.');
+            }
+            $stmt = $pdo->prepare("UPDATE Submission SET status = ?, status_updated_at = NOW() WHERE submission_id = ?");
+            $stmt->execute([$status, $submissionId]);
+            echo json_encode(['success' => true, 'message' => 'Status updated.', 'updated_at' => date('d M Y H:i')]);
+            break;
+
+        case 'save_notes':
+            $submissionId = (int)($_POST['submission_id'] ?? 0);
+            $notes        = $_POST['notes'] ?? '';
+            if (!$submissionId) throw new UserError('Missing submission ID.');
+            if (!is_string($notes)) throw new UserError('Invalid notes.');
+            $notes = trim($notes);
+            if (mb_strlen($notes) > 5000) throw new UserError('Notes are too long (max 5000 characters).');
+            $stmt = $pdo->prepare("UPDATE Submission SET notes = ? WHERE submission_id = ?");
+            $stmt->execute([$notes === '' ? null : $notes, $submissionId]);
+            echo json_encode(['success' => true, 'message' => 'Notes saved.']);
             break;
 
         // ============================================================
@@ -202,7 +242,7 @@ try {
             $role        = trim($_POST['role']         ?? '');
 
             if (!$firstName || !$lastName || !$email) {
-                throw new Exception('First name, last name, and email are required.');
+                throw new UserError('First name, last name, and email are required.');
             }
 
             $stmt = $pdo->prepare("INSERT INTO Newsletter_Subscriber (first_name, last_name, email, company_name, role) VALUES (?, ?, ?, ?, ?)");
@@ -218,7 +258,7 @@ try {
             $companyName = trim($_POST['company_name']   ?? '');
             $role        = trim($_POST['role']           ?? '');
 
-            if (!$id) throw new Exception('Missing subscriber ID.');
+            if (!$id) throw new UserError('Missing subscriber ID.');
 
             $stmt = $pdo->prepare("UPDATE Newsletter_Subscriber SET first_name=?, last_name=?, email=?, company_name=?, role=? WHERE subscriber_id=?");
             $stmt->execute([$firstName, $lastName, $email, $companyName, $role, $id]);
@@ -227,7 +267,7 @@ try {
 
         case 'delete_subscriber':
             $id = (int)($_POST['subscriber_id'] ?? 0);
-            if (!$id) throw new Exception('Missing subscriber ID.');
+            if (!$id) throw new UserError('Missing subscriber ID.');
             $stmt = $pdo->prepare("DELETE FROM Newsletter_Subscriber WHERE subscriber_id = ?");
             $stmt->execute([$id]);
             echo json_encode(['success' => true, 'message' => 'Subscriber deleted.']);
@@ -239,7 +279,7 @@ try {
 
         case 'add_sector':
             $name = trim($_POST['sector_name'] ?? '');
-            if (!$name) throw new Exception('Sector name is required.');
+            if (!$name) throw new UserError('Sector name is required.');
             $stmt = $pdo->prepare("INSERT INTO Sector (sector_name) VALUES (?)");
             $stmt->execute([$name]);
             echo json_encode(['success' => true, 'message' => 'Sector added.']);
@@ -248,7 +288,7 @@ try {
         case 'edit_sector':
             $id   = (int)($_POST['sector_id']   ?? 0);
             $name = trim($_POST['sector_name']  ?? '');
-            if (!$id || !$name) throw new Exception('Sector ID and name are required.');
+            if (!$id || !$name) throw new UserError('Sector ID and name are required.');
             $stmt = $pdo->prepare("UPDATE Sector SET sector_name = ? WHERE sector_id = ?");
             $stmt->execute([$name, $id]);
             echo json_encode(['success' => true, 'message' => 'Sector updated.']);
@@ -256,7 +296,7 @@ try {
 
         case 'delete_sector':
             $id = (int)($_POST['sector_id'] ?? 0);
-            if (!$id) throw new Exception('Missing sector ID.');
+            if (!$id) throw new UserError('Missing sector ID.');
             $stmt = $pdo->prepare("SELECT COUNT(*) FROM Company_Sector WHERE sector_id = ?");
             $stmt->execute([$id]);
             if ($stmt->fetchColumn() > 0) {
@@ -274,7 +314,7 @@ try {
 
         case 'add_stage':
             $name = trim($_POST['stage_name'] ?? '');
-            if (!$name) throw new Exception('Stage name is required.');
+            if (!$name) throw new UserError('Stage name is required.');
             $stmt = $pdo->prepare("INSERT INTO Stage (stage_name) VALUES (?)");
             $stmt->execute([$name]);
             echo json_encode(['success' => true, 'message' => 'Stage added.']);
@@ -283,7 +323,7 @@ try {
         case 'edit_stage':
             $id   = (int)($_POST['stage_id']   ?? 0);
             $name = trim($_POST['stage_name']  ?? '');
-            if (!$id || !$name) throw new Exception('Stage ID and name are required.');
+            if (!$id || !$name) throw new UserError('Stage ID and name are required.');
             $stmt = $pdo->prepare("UPDATE Stage SET stage_name = ? WHERE stage_id = ?");
             $stmt->execute([$name, $id]);
             echo json_encode(['success' => true, 'message' => 'Stage updated.']);
@@ -291,7 +331,7 @@ try {
 
         case 'delete_stage':
             $id = (int)($_POST['stage_id'] ?? 0);
-            if (!$id) throw new Exception('Missing stage ID.');
+            if (!$id) throw new UserError('Missing stage ID.');
             $stmt = $pdo->prepare("SELECT COUNT(*) FROM Submission WHERE stage_id = ?");
             $stmt->execute([$id]);
             if ($stmt->fetchColumn() > 0) {
@@ -307,7 +347,16 @@ try {
             echo json_encode(['success' => false, 'message' => 'Unknown action.']);
     }
 
-} catch (Exception $e) {
+} catch (UserError $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) $pdo->rollBack();
+    error_log('admin/actions.php error: ' . $e->getMessage());
+    if ($e instanceof PDOException && (string)$e->getCode() === '23000') {
+        $msg = 'That record conflicts with an existing one (duplicate or still in use).';
+    } else {
+        $msg = 'Something went wrong. Please try again.';
+    }
+    echo json_encode(['success' => false, 'message' => $msg]);
 }

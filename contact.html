@@ -9,17 +9,27 @@
   <title>Contact Noesis Ventures | Pitch Your Startup</title>
   <meta name="description" content="Founders building in AI, deep tech, biology, and engineering can contact Noesis Ventures to share their team, company, and vision." />
   <meta name="keywords" content="contact venture capital firm, pitch venture capital fund, startup funding contact, AI startup investors, deep tech investors contact, early-stage venture capital, founder submission form, frontier technology funding, seed stage investor contact, startup pitch investors" />
+  <link rel="icon" type="image/png" href="Pictures/N_logo.png" />
+  <meta name="theme-color" content="#0a1020" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Noesis Ventures" />
+  <meta property="og:title" content="Contact Noesis Ventures | Pitch Your Startup" />
+  <meta property="og:description" content="Founders building in AI, deep tech, biology, and engineering can contact Noesis Ventures to share their team, company, and vision." />
+  <meta property="og:image" content="Pictures/N_logo.png" />
+  <meta name="twitter:card" content="summary" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Lora:wght@400;500;600&display=swap"
     rel="stylesheet"
   >
 
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="content.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <header class="navbar">
     <a href="index.html" class="logo">
         <img src="Pictures/N_logo.png" alt="Noesis Ventures Logo" class="logo-icon" />
@@ -37,16 +47,17 @@
         <li><a href="portfolio.html">Portfolio</a></li>
         <li><a href="team.html">Team</a></li>
         <li><a href="news.html">News</a></li>
-        <li><a href="contact.html" class="active">Contact</a></li>
+        <li><a href="careers.html">Careers</a></li>
+    <li><a href="contact.html" class="active" aria-current="page">Contact</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="contact-main">
+  <main id="main" class="contact-main">
     <section class="contact-hero">
       <h2 class="reveal">CONTACT</h2>
       <p class="reveal">
-        Neosis Ventures backs founders at the intersection of science, engineering, and
+        Noesis Ventures backs founders at the intersection of science, engineering, and
         intelligence — those redefining how humanity interacts with technology.
         We believe the next industrial revolutions will emerge not from incremental change,
         but from deep insights — from noesis itself.
@@ -57,6 +68,7 @@
       <h2 class="reveal">LET US KNOW ABOUT YOU</h2>
 
       <form id="contactForm" class="contact-form reveal" novalidate>
+        <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="required-note">Fields marked with * are required.</p>
 
         <div class="form-section-heading">Founders</div>
@@ -217,15 +229,18 @@
         <a href="portfolio.html">Portfolio</a>
         <a href="team.html">Team</a>
         <a href="news.html">News</a>
+        <a href="careers.html">Careers</a>
         <a href="contact.html">Contact</a>
         <a href="newsletter.html">Newsletter</a>
+        <a href="privacy.html">Privacy</a>
+        <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button>
       </div>
       <div class="contact-info">
         <p>📍 San Francisco</p>
         <p>📧 contact@noesis.vc</p>
         <div class="socials">
-          <a href="https://www.linkedin.com" target="_blank"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
-          <a href="https://x.com" target="_blank"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
         </div>
       </div>
     </div>
@@ -233,6 +248,8 @@
   </footer>
 
   <script src="main.js" defer></script>
+  <script src="cookies.js" defer></script>
+  <script src="analytics.js" defer></script>
 
   <script>
       // CONTACT FORM LOGIC
@@ -411,7 +428,7 @@
           messageEl.textContent = '';
           messageEl.classList.remove('form-error', 'form-success');
 
-          const fields = form.querySelectorAll('input, textarea, select');
+          const fields = form.querySelectorAll('input:not(.hp-field), textarea, select');
           let hasError = false;
 
           fields.forEach(field => {

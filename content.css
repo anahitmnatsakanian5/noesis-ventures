@@ -1,0 +1,140 @@
+/* content.css: UI for database-driven content and the map.
+   Uses only the design tokens from style.css so it follows the light and dark themes. */
+
+.filter-bar[hidden], .invest-map-section[hidden], .filter-empty[hidden],
+.map-note[hidden], .invest-map[hidden], .company-card[hidden] { display: none !important; }
+
+/* ---- Portfolio filter bar ---- */
+.filter-bar {
+  max-width: var(--maxw);
+  margin: 0 auto 36px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 20px;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--gold);
+  border-radius: 2px;
+}
+.filter-field { display: flex; flex-direction: column; gap: 6px; flex: 1 1 160px; min-width: 0; }
+.filter-field label {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+.filter-field select {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 0.98rem;
+  color: var(--text);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+}
+.filter-reset {
+  padding: 10px 22px;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  background: transparent;
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background .2s ease, color .2s ease;
+}
+.filter-reset:hover { background: var(--navy); color: var(--on-dark); border-color: var(--navy); }
+.filter-count { flex: 1 0 100%; margin: 0; font-size: 0.88rem; color: var(--muted); }
+.filter-empty { max-width: var(--maxw); margin: 24px auto 0; text-align: center; color: var(--muted); }
+
+/* ---- Where we invest ---- */
+.invest-map-section { padding: 0 var(--gutter) 90px; background: var(--paper); }
+.invest-map-inner { max-width: var(--maxw); margin: 0 auto; }
+.invest-map-title {
+  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
+  letter-spacing: 0.16em;
+  text-align: center;
+  color: var(--heading);
+  margin-bottom: 28px;
+}
+.invest-map-title::after { content: ""; display: block; width: 56px; height: 1px; background: var(--gold); margin: 18px auto 0; }
+.invest-map {
+  height: 420px;
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--ivory);
+  position: relative;
+  z-index: 1;
+}
+.map-note { color: var(--muted); text-align: center; margin: 0 0 16px; }
+.map-cities {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px 24px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.map-cities a, .map-popup a { color: var(--gold-deep); }
+.map-popup { font-family: var(--font-body); line-height: 1.5; color: #2a3144; }
+.map-popup a { color: #84651f; }
+.company-card { scroll-margin-top: calc(var(--nav-height) + 24px); }
+.modal-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 20px 0 0; color: var(--muted); }
+.modal-facts dt { font-family: var(--font-display); font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold-deep); padding-top: 3px; }
+.modal-facts dd { margin: 0; }
+.modal-window a { color: var(--gold-deep); }
+.news-summary { margin: 10px 0 0; color: var(--muted); font-size: 0.96rem; line-height: 1.7; }
+
+/* ---- Article page ---- */
+.article-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 0.9rem; }
+.article-tag {
+  font-family: var(--font-display);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 2px 10px;
+  color: var(--gold-deep);
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+}
+.article-image { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 0 28px; border: 1px solid var(--rule); border-radius: 2px; }
+.article-back { font-family: var(--font-display); letter-spacing: 0.1em; font-size: 0.85rem; }
+
+.result-card {
+  display: block;
+  padding: 16px 20px;
+  background: var(--white);
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--gold);
+  border-radius: 2px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.result-card:hover { border-color: var(--gold); box-shadow: 0 10px 26px var(--surface-shadow); }
+.result-title { display: block; font-family: var(--font-display); font-size: 1.1rem; color: var(--heading); margin-bottom: 4px; overflow-wrap: anywhere; }
+.result-snippet { display: block; color: var(--muted); font-size: 0.94rem; line-height: 1.6; overflow-wrap: anywhere; }
+.result-url { display: block; margin-top: 6px; font-size: 0.78rem; letter-spacing: 0.06em; color: var(--gold-deep); overflow-wrap: anywhere; }
+mark {
+  background: var(--gold-soft);
+  color: var(--ink);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+@media (max-width: 600px) {
+  .filter-bar { padding: 16px; }
+  .filter-field { flex-basis: 100%; }
+  .invest-map { height: 340px; }
+  .modal-facts { grid-template-columns: 1fr; gap: 0; }
+  .modal-facts dd { margin-bottom: 8px; }
+}

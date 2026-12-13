@@ -9,19 +9,29 @@
   <title>About Noesis Ventures | Deep Tech VC Philosophy</title>
   <meta name="description" content="Discover Noesis Ventures, an early-stage venture capital firm backing frontier technology founders with technical rigor, patience, and conviction." />
   <meta name="keywords" content="about venture capital firm, venture capital history, early-stage venture fund, deep tech investors, frontier technology venture capital, venture capital philosophy, scientific innovation fund, advanced engineering investors, AI and biotech investors, startup investment partners" />
+  <link rel="icon" type="image/png" href="Pictures/N_logo.png" />
+  <meta name="theme-color" content="#0a1020" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Noesis Ventures" />
+  <meta property="og:title" content="About Noesis Ventures | Deep Tech VC Philosophy" />
+  <meta property="og:description" content="Discover Noesis Ventures, an early-stage venture capital firm backing frontier technology founders with technical rigor, patience, and conviction." />
+  <meta property="og:image" content="Pictures/N_logo.png" />
+  <meta name="twitter:card" content="summary" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Lora:wght@400;500;600&display=swap"
     rel="stylesheet"
   >
 
   <!-- Styles -->
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="content.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <!-- NAVBAR -->
   <header class="navbar">
        <a href="index.html" class="logo">
@@ -37,16 +47,17 @@
 
     <nav class="nav-links">
       <ul>
-        <li><a href="about.html" class="active">About</a></li>
+        <li><a href="about.html" class="active" aria-current="page">About</a></li>
         <li><a href="portfolio.html">Portfolio</a></li>
         <li><a href="team.html">Team</a></li>
         <li><a href="news.html">News</a></li>
+        <li><a href="careers.html">Careers</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="about-main">
+  <main id="main" class="about-main">
     <!-- ABOUT HERO -->
     <section class="about-hero">
       <div class="about-hero-media reveal">
@@ -57,7 +68,7 @@
       <div class="about-hero-content reveal">
         <h2>ABOUT US</h2>
         <p>
-          Neosis Ventures is an early-stage firm focused on technologies that expand human capability.
+          Noesis Ventures is an early-stage firm focused on technologies that expand human capability.
           We support founders who turn fundamental research into practical systems — whether in
           intelligent automation, advanced computing, or emerging bio-technologies.
         </p>
@@ -72,12 +83,12 @@
     <section class="about-section">
       <div class="about-grid">
         <div class="about-image reveal">
-          <img src="Pictures/building.jpg" alt="City buildings" />
+          <img loading="lazy" decoding="async" src="Pictures/building.jpg" alt="City buildings" />
         </div>
         <div class="about-text reveal">
           <h3>OUR HISTORY</h3>
           <p>
-            Neosis Ventures was formed by operators and researchers who spent years working at the convergence of 
+            Noesis Ventures was formed by operators and researchers who spent years working at the convergence of 
             advanced engineering and applied intelligence. We saw firsthand the increasing gap between foundational 
             innovation and the capital required to commercialize it.
             <br><br>
@@ -87,7 +98,7 @@
             investors who understood its depth, timelines, and transformative potential. This disconnect created a 
             structural barrier — one that prevented many world-changing ideas from leaving the research environment.
             <br><br>
-            Neosis was established to bridge that divide. Our early experience supporting frontier-technology founders 
+            Noesis was established to bridge that divide. Our early experience supporting frontier-technology founders 
             taught us that technical progress does not follow traditional investment cycles; it demands partners who 
             understand scientific risk, iteration, and the long arc of innovation. We built our approach around that 
             belief, combining rigorous technical evaluation with a hands-on partnership model tailored for deeply 
@@ -114,7 +125,7 @@
           </p>
         </div>
         <div class="about-image reveal">
-          <img src="Pictures/handshake.jpg" alt="Handshake" />
+          <img loading="lazy" decoding="async" src="Pictures/handshake.jpg" alt="Handshake" />
         </div>
       </div>
     </section>
@@ -128,15 +139,18 @@
         <a href="portfolio.html">Portfolio</a>
         <a href="team.html">Team</a>
         <a href="news.html">News</a>
+        <a href="careers.html">Careers</a>
         <a href="contact.html">Contact</a>
         <a href="newsletter.html">Newsletter</a>
+        <a href="privacy.html">Privacy</a>
+        <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button>
       </div>
       <div class="contact-info">
         <p>📍 San Francisco</p>
         <p>📧 contact@noesis.vc</p>
         <div class="socials">
-          <a href="https://www.linkedin.com" target="_blank"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
-          <a href="https://x.com" target="_blank"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
         </div>
       </div>
     </div>
@@ -145,6 +159,8 @@
 
   <!-- JS: navbar scroll + mobile toggle + scroll reveal -->
 <script src="main.js" defer></script>
+  <script src="cookies.js" defer></script>
+  <script src="analytics.js" defer></script>
 
 </body>
 </html>

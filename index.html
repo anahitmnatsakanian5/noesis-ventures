@@ -9,19 +9,29 @@
   <title>Noesis Ventures | Early-Stage Frontier Tech VC</title>
   <meta name="description" content="Early-stage venture capital for AI, frontier technology, computational biology, and advanced engineering founders building world-shaping companies." />
   <meta name="keywords" content="venture capital, early-stage venture capital, frontier technology fund, deep tech venture capital, AI venture capital, computational biology investors, advanced engineering fund, venture capital for startups, intelligent systems investors, seed stage investors" />
+  <link rel="icon" type="image/png" href="Pictures/N_logo.png" />
+  <meta name="theme-color" content="#0a1020" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Noesis Ventures" />
+  <meta property="og:title" content="Noesis Ventures | Early-Stage Frontier Tech VC" />
+  <meta property="og:description" content="Early-stage venture capital for AI, frontier technology, computational biology, and advanced engineering founders building world-shaping companies." />
+  <meta property="og:image" content="Pictures/N_logo.png" />
+  <meta name="twitter:card" content="summary" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Lora:wght@400;500;600&display=swap"
     rel="stylesheet"
   >
 
   <!-- Styles -->
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="content.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <!-- NAVBAR -->
   <header class="navbar">
     <a href="index.html" class="logo">
@@ -42,10 +52,13 @@
     <li><a href="portfolio.html">Portfolio</a></li>
     <li><a href="team.html">Team</a></li>
     <li><a href="news.html">News</a></li>
-    <li><a href="contact.html">Contact</a></li>
+    <li><a href="careers.html">Careers</a></li>
+        <li><a href="contact.html">Contact</a></li>
   </ul>
 </nav>
   </header>
+
+  <main id="main">
 
   <!-- HERO SECTION -->
   <section class="hero">
@@ -59,28 +72,207 @@
     </div>
   </section>
 
+  <!-- STATS STRIP -->
+  <section class="home-stats" aria-label="Noesis Ventures at a glance">
+    <div class="home-stats-inner">
+      <div class="home-stat reveal">
+        <span class="home-stat-value">6</span>
+        <span class="home-stat-label">Portfolio companies</span>
+      </div>
+      <div class="home-stat reveal">
+        <span class="home-stat-value">3</span>
+        <span class="home-stat-label">Core focus areas</span>
+      </div>
+      <div class="home-stat reveal">
+        <span class="home-stat-value">Day one</span>
+        <span class="home-stat-label">Partnering from the earliest stage</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVESTMENT THESIS -->
+  <section class="home-section home-thesis">
+    <div class="home-section-inner">
+      <h3 class="home-title reveal">OUR INVESTMENT THESIS</h3>
+      <p class="home-intro reveal">We look for the moment a scientific breakthrough is ready to become a real product. Four beliefs guide every decision we make.</p>
+      <div class="thesis-grid">
+        <article class="thesis-item reveal">
+          <h4>Depth over hype</h4>
+          <p>We back teams with real technical insight, not trend-chasers. Durable advantage comes from hard-won knowledge.</p>
+        </article>
+        <article class="thesis-item reveal">
+          <h4>Intelligence as infrastructure</h4>
+          <p>AI is becoming the foundation of every industry. We invest in the models, tools and safeguards that make it dependable.</p>
+        </article>
+        <article class="thesis-item reveal">
+          <h4>From lab to market</h4>
+          <p>The hardest step is turning research into a system customers trust. We help founders cross that gap.</p>
+        </article>
+        <article class="thesis-item reveal">
+          <h4>Patient, engaged capital</h4>
+          <p>Frontier technology moves on its own timeline. We invest early, stay close and plan for the long run.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- PORTFOLIO SECTION -->
-  <section class="portfolio">
+  <section class="portfolio home-highlights">
     <h3>PORTFOLIO HIGHLIGHTS</h3>
     <div class="cards">
       <div class="card">
-        <img src="Pictures/systems.png" alt="Autonomous Systems" />
+        <img loading="lazy" decoding="async" src="Pictures/systems.png" alt="Autonomous Systems" />
         <h4>Autonomous Systems</h4>
         <p>Redefining physical intelligence.</p>
       </div>
       <div class="card">
-        <img src="Pictures/AI_chip.png" alt="AI Trust & Risk" />
-        <h4>AI Trust & Risk</h4>
+        <img loading="lazy" decoding="async" src="Pictures/AI_chip.png" alt="AI Trust & Risk" />
+        <h4>AI Trust &amp; Risk</h4>
         <p>Securing the infrastructure of tomorrow.</p>
       </div>
       <div class="card">
-        <img src="Pictures/brain.png" alt="Computational Biology" />
+        <img loading="lazy" decoding="async" src="Pictures/brain.png" alt="Computational Biology" />
         <h4>Computational Biology</h4>
         <p>Decoding life with machine intelligence.</p>
       </div>
     </div>
      <a href="portfolio.html" class="cta">See Our Portfolio</a>
   </section>
+
+  <!-- FEATURED COMPANIES -->
+  <section class="home-section home-featured">
+    <div class="home-section-inner">
+      <h3 class="home-title reveal">FEATURED COMPANIES</h3>
+      <div class="featured-grid" data-hydrate="featured">
+        <a class="featured-card reveal" href="portfolio.html">
+          <span class="featured-logo"><img loading="lazy" decoding="async" src="Pictures/Syntera Labs.webp" alt="Syntera Labs logo"></span>
+          <h4>SYNTERA LABS</h4>
+          <p>Human-machine interfaces for intelligent systems.</p>
+        </a>
+        <a class="featured-card reveal" href="portfolio.html">
+          <span class="featured-logo"><img loading="lazy" decoding="async" src="Pictures/Helixon.jpeg" alt="Helixon logo"></span>
+          <h4>HELIXON</h4>
+          <p>Machine learning for computational medicine.</p>
+        </a>
+        <a class="featured-card reveal" href="portfolio.html">
+          <span class="featured-logo"><img loading="lazy" decoding="async" src="Pictures/Fortiq.png" alt="Fortiq logo"></span>
+          <h4>FORTIQ</h4>
+          <p>Resilient AI infrastructure for high-stakes environments.</p>
+        </a>
+        <a class="featured-card reveal" href="portfolio.html">
+          <span class="featured-logo"><img loading="lazy" decoding="async" src="Pictures/Navion.png" alt="Navion logo"></span>
+          <h4>NAVION</h4>
+          <p>Perception and navigation for autonomous mobility.</p>
+        </a>
+        <a class="featured-card reveal" href="portfolio.html">
+          <span class="featured-logo"><img loading="lazy" decoding="async" src="Pictures/OptimaForge.jpeg" alt="OptimaForge logo"></span>
+          <h4>OPTIMAFORGE</h4>
+          <p>AI-driven optimization for industrial automation.</p>
+        </a>
+        <a class="featured-card reveal" href="portfolio.html">
+          <span class="featured-logo"><img loading="lazy" decoding="async" src="Pictures/Arctis.png" alt="Arctis logo"></span>
+          <h4>ARCTIS</h4>
+          <p>Computational design for synthetic biology.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW WE WORK -->
+  <section class="home-section home-how">
+    <div class="home-section-inner">
+      <h3 class="home-title reveal">HOW WE WORK</h3>
+      <ol class="how-steps">
+        <li class="how-step reveal">
+          <h4>Connect</h4>
+          <p>Tell us about your company through our contact form.</p>
+        </li>
+        <li class="how-step reveal">
+          <h4>Evaluate</h4>
+          <p>We dig into the science, the team and the market with technical rigor.</p>
+        </li>
+        <li class="how-step reveal">
+          <h4>Partner</h4>
+          <p>We invest and work beside you on hiring, strategy and introductions.</p>
+        </li>
+        <li class="how-step reveal">
+          <h4>Grow</h4>
+          <p>We stay with you from first prototype to durable company.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- TEAM PREVIEW -->
+  <section class="home-section home-team">
+    <div class="home-section-inner">
+      <h3 class="home-title reveal">MEET THE TEAM</h3>
+      <div class="team-preview-grid" data-hydrate="team">
+        <div class="team-preview-card reveal">
+          <img loading="lazy" decoding="async" src="Pictures/Anthony.jpg" alt="Anthony Philip">
+          <h4>ANTHONY PHILIP</h4>
+          <p>CEO</p>
+        </div>
+        <div class="team-preview-card reveal">
+          <img loading="lazy" decoding="async" src="Pictures/Brendan.jpg" alt="Brendan Bulik">
+          <h4>BRENDAN BULIK</h4>
+          <p>MANAGING PARTNER</p>
+        </div>
+        <div class="team-preview-card reveal">
+          <img loading="lazy" decoding="async" src="Pictures/Ben.jpg" alt="Ben Robbins">
+          <h4>BEN ROBBINS</h4>
+          <p>GENERAL PARTNER</p>
+        </div>
+        <div class="team-preview-card reveal">
+          <img loading="lazy" decoding="async" src="Pictures/Crystal.jpg" alt="Crystal Huang">
+          <h4>CRYSTAL HUANG</h4>
+          <p>GENERAL PARTNER</p>
+        </div>
+      </div>
+      <a href="team.html" class="home-link">See the full team</a>
+    </div>
+  </section>
+
+  <!-- LATEST NEWS -->
+  <section class="home-section home-news">
+    <div class="home-section-inner">
+      <h3 class="home-title reveal">LATEST NEWS</h3>
+      <div class="news-preview-grid" data-hydrate="news">
+        <a class="news-preview-card reveal" href="news.html">
+          <img loading="lazy" decoding="async" src="Pictures/article1.jpeg" alt="EnduroSat article image">
+          <h4>ENDUROSAT: DEMOCRATISING ACCESS TO ORBIT</h4>
+        </a>
+        <a class="news-preview-card reveal" href="news.html">
+          <img loading="lazy" decoding="async" src="Pictures/article2.jpg" alt="Warp's Zach Lloyd article image">
+          <h4>FROM TERMINAL TO AGENT: REIMAGINING THE DEVELOPER WORKFLOW WITH WARP'S ZACH LLOYD</h4>
+        </a>
+      </div>
+      <a href="news.html" class="home-link">Read more news</a>
+    </div>
+  </section>
+
+  <!-- PITCH US -->
+  <section class="home-pitch">
+    <div class="home-section-inner">
+      <h3 class="reveal">WHO WE BACK</h3>
+      <p class="reveal">Founders at the earliest stages: researchers leaving the lab, engineers creating new categories and specialists with deep insight into a hard problem.</p>
+      <a href="contact.html" class="home-button">Pitch us your idea</a>
+    </div>
+  </section>
+
+  <!-- CAREERS PROMO -->
+  <section class="home-section home-careers">
+    <div class="home-section-inner">
+      <h3 class="home-title reveal">BUILD WITH US</h3>
+      <p class="home-intro reveal">We are growing our team of investors, operators and researchers. Explore open roles or subscribe to our newsletter.</p>
+      <div class="home-actions reveal">
+        <a href="careers.html" class="home-link">See open roles</a>
+        <a href="newsletter.html" class="home-link">Subscribe to the newsletter</a>
+      </div>
+    </div>
+  </section>
+
+  </main>
 
   <!-- FOOTER -->
   <footer>
@@ -90,95 +282,27 @@
         <a href="portfolio.html">Portfolio</a>
         <a href="team.html">Team</a>
         <a href="news.html">News</a>
+        <a href="careers.html">Careers</a>
         <a href="contact.html">Contact</a>
         <a href="newsletter.html">Newsletter</a>
+        <a href="privacy.html">Privacy</a>
+        <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button>
       </div>
       <div class="contact-info">
         <p>📍 San Francisco</p>
         <p>📧 contact@noesis.vc</p>
         <div class="socials">
-          <a href="https://www.linkedin.com" target="_blank"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
-          <a href="https://x.com" target="_blank"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
         </div>
       </div>
     </div>
     <p class="copyright">© 2026 Noesis Ventures. All rights reserved.</p>
   </footer>
 
- <script>
-  (function () {
-    /* -----------------------------------------
-       1) GET THE NAVBAR ELEMENT
-       ----------------------------------------- */
-    const nav = document.querySelector('.navbar');
-
-    /* -----------------------------------------
-       2) ADD / REMOVE "scrolled" CLASS ON SCROLL
-          - When user scrolls down > 10px → navbar darkens
-          - When user goes back to top → navbar becomes transparent again
-       ----------------------------------------- */
-    const toggleScrolled = () => {
-      if (window.scrollY > 10) {
-        nav.classList.add('scrolled');
-      } else {
-        nav.classList.remove('scrolled');
-      }
-    };
-
-    // Run once on page load
-    toggleScrolled();
-
-    // Run every time the user scrolls
-    window.addEventListener('scroll', toggleScrolled, { passive: true });
-
-
-    /* -----------------------------------------
-       3) MOBILE NAV ELEMENTS
-       ----------------------------------------- */
-    const navToggle = document.querySelector('.nav-toggle');  // hamburger icon
-    const navLinks = document.querySelector('.nav-links');    // menu that slides open
-
-    /* -----------------------------------------
-       4) MOBILE MENU OPEN/CLOSE LOGIC
-       ----------------------------------------- */
-    if (navToggle && navLinks) {
-      navToggle.addEventListener('click', () => {
-
-        // Check whether menu is currently open (aria-expanded = "true")
-        const expanded = navToggle.getAttribute('aria-expanded') === 'true';
-
-        // Flip the value: if it was "true", make it "false" and vice versa
-        navToggle.setAttribute('aria-expanded', String(!expanded));
-
-        // Show or hide the sliding mobile menu
-        navLinks.classList.toggle('nav-open');
-
-        // Prevent background scrolling when menu is open
-        document.body.classList.toggle('no-scroll', !expanded);
-      });
-
-
-      /* -----------------------------------------
-         5) RESET MOBILE MENU ON WINDOW RESIZE
-            - If screen becomes wider than 900px (desktop),
-              automatically close the mobile menu.
-         ----------------------------------------- */
-      window.addEventListener('resize', () => {
-        if (window.innerWidth > 900) {
-
-          // Make sure menu is closed
-          navLinks.classList.remove('nav-open');
-
-          // Reset hamburger icon to "closed" state
-          navToggle.setAttribute('aria-expanded', 'false');
-
-          // Re-enable scrolling
-          document.body.classList.remove('no-scroll');
-        }
-      });
-    }
-  })();
-</script>
-
+  <script src="main.js" defer></script>
+  <script src="content.js" defer></script>
+  <script src="cookies.js" defer></script>
+  <script src="analytics.js" defer></script>
 </body>
 </html>

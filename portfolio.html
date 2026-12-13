@@ -9,19 +9,29 @@
   <title>Portfolio | AI, Deep Tech, and Biology Investments</title>
   <meta name="description" content="Explore the Noesis Ventures portfolio across AI infrastructure, intelligent systems, computational biology, synthetic biology, and advanced automation." />
   <meta name="keywords" content="venture capital portfolio, AI investments, deep tech portfolio, computational biology startups, synthetic biology investors, autonomous systems venture capital, AI infrastructure fund, industrial automation startups, frontier tech startups, early-stage portfolio companies" />
+  <link rel="icon" type="image/png" href="Pictures/N_logo.png" />
+  <meta name="theme-color" content="#0a1020" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Noesis Ventures" />
+  <meta property="og:title" content="Portfolio | AI, Deep Tech, and Biology Investments" />
+  <meta property="og:description" content="Explore the Noesis Ventures portfolio across AI infrastructure, intelligent systems, computational biology, synthetic biology, and advanced automation." />
+  <meta property="og:image" content="Pictures/N_logo.png" />
+  <meta name="twitter:card" content="summary" />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Roboto:wght@400;500;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Lora:wght@400;500;600&display=swap"
     rel="stylesheet"
   >
 
   <!-- Styles -->
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="content.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to main content</a>
   <!-- NAVBAR -->
   <header class="navbar">
     <a href="index.html" class="logo">
@@ -38,21 +48,22 @@
     <nav class="nav-links">
       <ul>
         <li><a href="about.html">About</a></li>
-        <li><a href="portfolio.html" class="active">Portfolio</a></li>
+        <li><a href="portfolio.html" class="active" aria-current="page">Portfolio</a></li>
         <li><a href="team.html">Team</a></li>
         <li><a href="news.html">News</a></li>
+        <li><a href="careers.html">Careers</a></li>
         <li><a href="contact.html">Contact</a></li>
       </ul>
     </nav>
   </header>
 
-  <main class="portfolio-main">
+  <main id="main" class="portfolio-main">
     <!-- HERO / INTRO -->
     <section class="portfolio-hero">
       <div class="portfolio-hero-inner">
         <h2 class="reveal">PORTFOLIO</h2>
         <p class="reveal">
-          Neosis Ventures partners with founders building foundational technologies in intelligent
+          Noesis Ventures partners with founders building foundational technologies in intelligent
           systems, computational biology, and advanced engineering.<br><br>
           We invest in companies transforming scientific breakthroughs into real-world infrastructure —
           innovations that shift industries, reshape capability, and expand what is possible.
@@ -64,15 +75,11 @@
     <section class="portfolio-grid-section">
       <div class="portfolio-grid">
         <!-- Syntera -->
-        <article class="company-card reveal">
-          <a href="https://placehold.co" target="_blank" class="company-logo">
-            <img src="Pictures/Syntera Labs.webp" alt="Syntera Labs logo">
-          </a>
+        <article class="company-card reveal" id="syntera-labs" data-sector="AI &amp; Human-Machine Interfaces" data-stage="Seed" data-year="2023">
+          <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Syntera Labs.webp" alt="Syntera Labs logo"></div>
 
           <h3>
-            <a href="https://placehold.co" target="_blank" class="company-name-link">
-              SYNTERA LABS
-            </a>
+            <span class="company-name-link">SYNTERA LABS</span>
           </h3>
 
           <p>
@@ -87,15 +94,11 @@
         </article>
 
         <!-- Helixon -->
-        <article class="company-card reveal">
-          <a href="https://placehold.co" target="_blank" class="company-logo">
-            <img src="Pictures/Helixon.jpeg" alt="Helixon logo">
-          </a>
+        <article class="company-card reveal" id="helixon" data-sector="Computational Biology" data-stage="Series A" data-year="2022">
+          <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Helixon.jpeg" alt="Helixon logo"></div>
 
           <h3>
-            <a href="https://placehold.co" target="_blank" class="company-name-link">
-              HELIXON
-            </a>
+            <span class="company-name-link">HELIXON</span>
           </h3>
 
           <p>
@@ -110,15 +113,11 @@
         </article>
 
         <!-- Fortiq -->
-        <article class="company-card reveal">
-          <a href="https://placehold.co" target="_blank" class="company-logo">
-            <img src="Pictures/Fortiq.png" alt="Fortiq logo">
-          </a>
+        <article class="company-card reveal" id="fortiq" data-sector="AI Trust &amp; Risk" data-stage="Seed" data-year="2023">
+          <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Fortiq.png" alt="Fortiq logo"></div>
 
           <h3>
-            <a href="https://placehold.co" target="_blank" class="company-name-link">
-              FORTIQ
-            </a>
+            <span class="company-name-link">FORTIQ</span>
           </h3>
 
           <p>
@@ -133,15 +132,11 @@
         </article>
 
         <!-- Navion -->
-        <article class="company-card reveal">
-          <a href="https://placehold.co" target="_blank" class="company-logo">
-            <img src="Pictures/Navion.png" alt="Navion logo">
-          </a>
+        <article class="company-card reveal" id="navion" data-sector="Autonomous Systems" data-stage="Series A" data-year="2022">
+          <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Navion.png" alt="Navion logo"></div>
 
           <h3>
-            <a href="https://placehold.co" target="_blank" class="company-name-link">
-              NAVION
-            </a>
+            <span class="company-name-link">NAVION</span>
           </h3>
 
           <p>
@@ -156,15 +151,11 @@
         </article>
 
         <!-- OptimaForge -->
-        <article class="company-card reveal">
-          <a href="https://placehold.co" target="_blank" class="company-logo">
-            <img src="Pictures/OptimaForge.jpeg" alt="OptimaForge logo">
-          </a>
+        <article class="company-card reveal" id="optimaforge" data-sector="Industrial Automation" data-stage="Pre-seed" data-year="2024">
+          <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/OptimaForge.jpeg" alt="OptimaForge logo"></div>
 
           <h3>
-            <a href="https://placehold.co" target="_blank" class="company-name-link">
-              OPTIMAFORGE
-            </a>
+            <span class="company-name-link">OPTIMAFORGE</span>
           </h3>
 
           <p>
@@ -179,15 +170,11 @@
         </article>
 
         <!-- Arctis -->
-        <article class="company-card reveal">
-          <a href="https://placehold.co" target="_blank" class="company-logo">
-            <img src="Pictures/Arctis.png" alt="Arctis logo">
-          </a>
+        <article class="company-card reveal" id="arctis" data-sector="Synthetic Biology" data-stage="Seed" data-year="2024">
+          <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Arctis.png" alt="Arctis logo"></div>
 
           <h3>
-            <a href="https://placehold.co" target="_blank" class="company-name-link">
-              ARCTIS
-            </a>
+            <span class="company-name-link">ARCTIS</span>
           </h3>
 
           <p>
@@ -202,6 +189,16 @@
         </article>
       </div>
     </section>
+
+    <!-- WHERE WE INVEST (shown by content.js when portfolio data loads) -->
+    <section id="where-we-invest" class="invest-map-section" aria-labelledby="investMapTitle" hidden>
+      <div class="invest-map-inner">
+        <h3 id="investMapTitle" class="invest-map-title">WHERE WE INVEST</h3>
+        <div id="investMap" class="invest-map" role="region" aria-label="Map of portfolio company headquarters"></div>
+        <p class="map-note" hidden>The interactive map could not be loaded. Our companies are listed below.</p>
+        <ul id="mapCities" class="map-cities"></ul>
+      </div>
+    </section>
   </main>
 
   <!-- FOOTER -->
@@ -212,15 +209,18 @@
         <a href="portfolio.html">Portfolio</a>
         <a href="team.html">Team</a>
         <a href="news.html">News</a>
+        <a href="careers.html">Careers</a>
         <a href="contact.html">Contact</a>
         <a href="newsletter.html">Newsletter</a>
+        <a href="privacy.html">Privacy</a>
+        <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button>
       </div>
       <div class="contact-info">
         <p>📍 San Francisco</p>
         <p>📧 contact@noesis.vc</p>
         <div class="socials">
-          <a href="https://www.linkedin.com" target="_blank"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
-          <a href="https://x.com" target="_blank"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/LinkedIn_logo_initials.png" alt="LinkedIn"></a>
+          <a href="https://x.com" target="_blank" rel="noopener noreferrer"><img src="Pictures/x.jpg" alt="X (Twitter)"></a>
         </div>
       </div>
     </div>
@@ -233,9 +233,7 @@
     <div class="modal-window">
       <button class="modal-close" type="button" data-close-modal>&times;</button>
       <h3>
-        <a href="https://placehold.co" target="_blank" class="modal-name-link">
-          SYNTERA LABS
-        </a>
+        <span class="modal-name-link">SYNTERA LABS</span>
       </h3>
       <p>
         This team is developing next-generation human–machine interfaces that merge software
@@ -251,9 +249,7 @@
     <div class="modal-window">
       <button class="modal-close" type="button" data-close-modal>&times;</button>
       <h3>
-        <a href="https://placehold.co" target="_blank" class="modal-name-link">
-          HELIXON
-        </a>
+        <span class="modal-name-link">HELIXON</span>
       </h3>
       <p>
         Focused on computational medicine, this company uses machine learning to accelerate the
@@ -269,9 +265,7 @@
     <div class="modal-window">
       <button class="modal-close" type="button" data-close-modal>&times;</button>
       <h3>
-        <a href="https://placehold.co" target="_blank" class="modal-name-link">
-          FORTIQ
-        </a>
+        <span class="modal-name-link">FORTIQ</span>
       </h3>
       <p>
         This organization is engineering resilient AI infrastructure for high-stakes environments.
@@ -287,9 +281,7 @@
     <div class="modal-window">
       <button class="modal-close" type="button" data-close-modal>&times;</button>
       <h3>
-        <a href="https://placehold.co" target="_blank" class="modal-name-link">
-          NAVION
-        </a>
+        <span class="modal-name-link">NAVION</span>
       </h3>
       <p>
         A pioneer in autonomous mobility, this company is building perception and navigation systems
@@ -305,9 +297,7 @@
     <div class="modal-window">
       <button class="modal-close" type="button" data-close-modal>&times;</button>
       <h3>
-        <a href="https://placehold.co" target="_blank" class="modal-name-link">
-          OPTIMAFORGE
-        </a>
+        <span class="modal-name-link">OPTIMAFORGE</span>
       </h3>
       <p>
         Operating at the frontier of industrial automation, this team develops modular intelligence
@@ -323,9 +313,7 @@
     <div class="modal-window">
       <button class="modal-close" type="button" data-close-modal>&times;</button>
       <h3>
-        <a href="https://placehold.co" target="_blank" class="modal-name-link">
-          ARCTIS
-        </a>
+        <span class="modal-name-link">ARCTIS</span>
       </h3>
       <p>
         This company integrates computational modeling with synthetic biology to accelerate the
@@ -338,6 +326,9 @@
 
   <!-- JS: navbar, scroll reveal, and modals -->
 <script src="main.js" defer></script>
+  <script src="content.js" defer></script>
+  <script src="cookies.js" defer></script>
+  <script src="analytics.js" defer></script>
 
 </body>
 </html>

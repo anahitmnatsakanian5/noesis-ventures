@@ -1,4 +1,4 @@
--- Neosis Ventures Database Schema
+-- Noesis Ventures Database Schema
 -- Run against VC_database in phpMyAdmin or via mysql command line
 
 USE VC_database;
@@ -88,4 +88,87 @@ CREATE TABLE IF NOT EXISTS Newsletter_Subscriber (
     role           VARCHAR(100),
     subscribed_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_subscriber_email (email)
+);
+
+
+-- =====================================================================
+-- VERSION 2 ADDITIONS (public content, deal pipeline, newsletter opt-in,
+-- analytics). Safe to run again: uses IF NOT EXISTS (MariaDB/XAMPP).
+-- =====================================================================
+
+-- Public portfolio shown on portfolio.html, the map and in search
+CREATE TABLE IF NOT EXISTS Portfolio_Company (
+    portfolio_id      INT AUTO_INCREMENT PRIMARY KEY,
+    slug              VARCHAR(100) NOT NULL,
+    name              VARCHAR(255) NOT NULL,
+    logo              VARCHAR(255),
+    short_description VARCHAR(255),
+    description       TEXT,
+    website           VARCHAR(255),
+    sector_id         INT NULL,
+    stage_id          INT NULL,
+    hq_city           VARCHAR(100),
+    hq_country        VARCHAR(100),
+    latitude          DECIMAL(9,6) NULL,
+    longitude         DECIMAL(9,6) NULL,
+    year_founded      INT NULL,
+    year_invested     INT NULL,
+    sort_order        INT NOT NULL DEFAULT 0,
+    is_published      TINYINT(1) NOT NULL DEFAULT 1,
+    UNIQUE KEY uq_portfolio_slug (slug),
+    FOREIGN KEY (sector_id) REFERENCES Sector(sector_id) ON DELETE SET NULL,
+    FOREIGN KEY (stage_id)  REFERENCES Stage(stage_id)   ON DELETE SET NULL
+);
+
+-- Team shown on team.html and the home page
+CREATE TABLE IF NOT EXISTS Team_Member (
+    member_id     INT AUTO_INCREMENT PRIMARY KEY,
+    name          VARCHAR(150) NOT NULL,
+    role          VARCHAR(150) NOT NULL,
+    bio           TEXT,
+    photo         VARCHAR(255),
+    linkedin_url  VARCHAR(255),
+    sort_order    INT NOT NULL DEFAULT 0,
+    is_published  TINYINT(1) NOT NULL DEFAULT 1
+);
+
+-- News / insights. external_url set = links out; body set = own article page
+CREATE TABLE IF NOT EXISTS Article (
+    article_id    INT AUTO_INCREMENT PRIMARY KEY,
+    slug          VARCHAR(150) NOT NULL,
+    title         VARCHAR(255) NOT NULL,
+    summary       VARCHAR(500),
+    body          MEDIUMTEXT,
+    image         VARCHAR(255),
+    external_url  VARCHAR(255),
+    tags          VARCHAR(255),
+    published_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    is_published  TINYINT(1) NOT NULL DEFAULT 1,
+    UNIQUE KEY uq_article_slug (slug)
+);
+
+-- Deal pipeline on pitch submissions
+ALTER TABLE Submission
+    ADD COLUMN IF NOT EXISTS status ENUM('new','reviewing','meeting','passed','invested') NOT NULL DEFAULT 'new',
+    ADD COLUMN IF NOT EXISTS notes TEXT NULL,
+    ADD COLUMN IF NOT EXISTS status_updated_at DATETIME NULL;
+
+-- Newsletter double opt-in and unsubscribe
+ALTER TABLE Newsletter_Subscriber
+    ADD COLUMN IF NOT EXISTS is_confirmed    TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS token           CHAR(40) NULL,
+    ADD COLUMN IF NOT EXISTS confirmed_at    DATETIME NULL,
+    ADD COLUMN IF NOT EXISTS unsubscribed_at DATETIME NULL;
+-- Subscribers who joined before double opt-in count as confirmed
+UPDATE Newsletter_Subscriber SET is_confirmed = 1, confirmed_at = subscribed_at WHERE token IS NULL AND is_confirmed = 0;
+
+-- Privacy-friendly page-view analytics (no IP addresses, no cookies)
+CREATE TABLE IF NOT EXISTS Page_View (
+    view_id        BIGINT AUTO_INCREMENT PRIMARY KEY,
+    path           VARCHAR(255) NOT NULL,
+    referrer_host  VARCHAR(255),
+    lang           CHAR(2),
+    viewed_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_pv_path (path),
+    INDEX idx_pv_time (viewed_at)
 );
