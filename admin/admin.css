@@ -64,6 +64,9 @@ tr:hover td { background: #fafafa; }
 .st-meeting { background: #efe9ff; color: #5b3fb8; }
 .st-passed { background: #eee; color: #666; }
 .st-invested { background: #e6f5ec; color: #1a7a4a; }
+.st-interview { background: #efe9ff; color: #5b3fb8; }
+.st-offer { background: #e6f5ec; color: #1a7a4a; }
+.st-rejected { background: #fdecea; color: #b83232; }
 .stu-confirmed { background: #e6f5ec; color: #1a7a4a; }
 .stu-pending { background: #fdf6e3; color: #a07820; }
 .stu-unsubscribed { background: #eee; color: #666; }

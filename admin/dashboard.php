@@ -2,9 +2,8 @@
 require_once __DIR__ . '/_common.php';
 
 $errorMsg = '';
-$tiles = ['total' => 0, 'pipeline' => 0, 'invested' => 0, 'confirmed' => 0, 'views' => 0];
-$bySector = $byStage = $byMonth = $funnel = $growth = $viewsDaily = [];
-$topPages = [];
+$tiles = ['total' => 0, 'pipeline' => 0, 'invested' => 0, 'confirmed' => 0, 'views' => 0, 'jobs' => 0];
+$bySector = $byStage = $byMonth = $funnel = $jobsByRole = [];
 
 // Month labels for the last 12 months (oldest first)
 $months = [];
@@ -27,6 +26,9 @@ try {
     $q = $pdo->prepare("SELECT COUNT(*) FROM Page_View WHERE viewed_at >= ?");
     $q->execute([$dayStart . ' 00:00:00']);
     $tiles['views'] = (int)$q->fetchColumn();
+
+    $tiles['jobs'] = (int)$pdo->query("SELECT COUNT(*) FROM Job_Application")->fetchColumn();
+    $jobsByRole = $pdo->query("SELECT role_title AS label, COUNT(*) AS n FROM Job_Application GROUP BY role_title ORDER BY n DESC, role_title")->fetchAll();
 
     // Per sector
     $bySector = $pdo->query("
@@ -57,36 +59,6 @@ try {
     $f = array_column($pdo->query("SELECT status, COUNT(*) AS n FROM Submission GROUP BY status")->fetchAll(), 'n', 'status');
     foreach (PIPELINE_STATUSES as $st) $funnel[] = ['label' => ucfirst($st), 'n' => (int)($f[$st] ?? 0)];
 
-    // Newsletter growth (cumulative, confirmed vs pending; unsubscribed excluded)
-    $base = $pdo->prepare("
-        SELECT SUM(is_confirmed = 1) AS c, SUM(is_confirmed = 0) AS p
-        FROM Newsletter_Subscriber WHERE unsubscribed_at IS NULL AND subscribed_at < ?");
-    $base->execute([$monthStart . ' 00:00:00']);
-    $b = $base->fetch();
-    $cumC = (int)($b['c'] ?? 0);
-    $cumP = (int)($b['p'] ?? 0);
-    $q = $pdo->prepare("
-        SELECT DATE_FORMAT(subscribed_at, '%Y-%m') AS ym, SUM(is_confirmed = 1) AS c, SUM(is_confirmed = 0) AS p
-        FROM Newsletter_Subscriber WHERE unsubscribed_at IS NULL AND subscribed_at >= ? GROUP BY ym");
-    $q->execute([$monthStart . ' 00:00:00']);
-    $g = [];
-    foreach ($q->fetchAll() as $r) $g[$r['ym']] = $r;
-    foreach ($months as $ym) {
-        $cumC += (int)($g[$ym]['c'] ?? 0);
-        $cumP += (int)($g[$ym]['p'] ?? 0);
-        $growth[] = ['label' => $ym, 'confirmed' => $cumC, 'pending' => $cumP];
-    }
-
-    // Page views per day (last 30 days)
-    $q = $pdo->prepare("SELECT DATE(viewed_at) AS d, COUNT(*) AS n FROM Page_View WHERE viewed_at >= ? GROUP BY d");
-    $q->execute([$dayStart . ' 00:00:00']);
-    $v = array_column($q->fetchAll(), 'n', 'd');
-    foreach ($days as $d) $viewsDaily[] = ['label' => $d, 'n' => (int)($v[$d] ?? 0)];
-
-    // Top pages
-    $q = $pdo->prepare("SELECT path, COUNT(*) AS n FROM Page_View WHERE viewed_at >= ? GROUP BY path ORDER BY n DESC, path LIMIT 10");
-    $q->execute([$dayStart . ' 00:00:00']);
-    $topPages = $q->fetchAll();
 } catch (Throwable $e) {
     error_log('admin/dashboard.php error: ' . $e->getMessage());
     $errorMsg = 'Some analytics could not be loaded. Has schema.sql (Version 2) been applied?';
@@ -123,7 +95,7 @@ function chart_card(string $id, string $title, array $rows, array $cols, bool $h
 
 $chartData = [
     'sector' => $bySector, 'stage' => $byStage, 'month' => $byMonth,
-    'funnel' => $funnel, 'growth' => $growth, 'views' => $viewsDaily,
+    'funnel' => $funnel, 'jobs' => $jobsByRole,
 ];
 $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE;
 ?>
@@ -139,10 +111,11 @@ $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVA
 <?php admin_nav('dashboard'); ?>
 <main class="adm-main">
   <div class="section-header">
-    <div class="section-title">Analytics Dashboard</div>
+    <div class="section-title">Analytics</div>
     <div class="header-actions">
       <a class="btn-export" href="export.php?type=pageviews">Export page views CSV</a>
       <a class="btn-export" href="export.php?type=submissions">Export submissions CSV</a>
+      <a class="btn-export" href="export.php?type=applications">Export applications CSV</a>
     </div>
   </div>
 
@@ -155,6 +128,7 @@ $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVA
     <div class="tile"><div class="tile-label">In pipeline</div><div class="tile-value"><?= (int)$tiles['pipeline'] ?></div></div>
     <div class="tile"><div class="tile-label">Invested</div><div class="tile-value"><?= (int)$tiles['invested'] ?></div></div>
     <div class="tile"><div class="tile-label">Confirmed subscribers</div><div class="tile-value"><?= (int)$tiles['confirmed'] ?></div></div>
+    <div class="tile"><div class="tile-label">Job applications</div><div class="tile-value"><?= (int)$tiles['jobs'] ?></div></div>
     <div class="tile"><div class="tile-label">Views (30 days)</div><div class="tile-value"><?= (int)$tiles['views'] ?></div></div>
   </div>
 
@@ -164,28 +138,10 @@ $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVA
     chart_card('chStage', 'Submissions per stage', $byStage, ['n' => 'Submissions'], has_data($byStage));
     chart_card('chMonth', 'Submissions per month (last 12)', $byMonth, ['n' => 'Submissions'], has_data($byMonth));
     chart_card('chFunnel', 'Pipeline funnel by status', $funnel, ['n' => 'Submissions'], has_data($funnel));
-    chart_card('chGrowth', 'Newsletter subscribers (cumulative)', $growth, ['confirmed' => 'Confirmed', 'pending' => 'Pending'], has_data($growth, ['confirmed', 'pending']));
-    chart_card('chViews', 'Page views per day (last 30 days)', $viewsDaily, ['n' => 'Views'], has_data($viewsDaily));
+    chart_card('chJobs', 'Job applications per role', $jobsByRole, ['n' => 'Applications'], has_data($jobsByRole));
     ?>
   </div>
 
-  <section class="card">
-    <h2>Top pages (last 30 days)</h2>
-    <?php if (!$topPages): ?>
-      <div class="empty-state">No page views recorded yet.</div>
-    <?php else: ?>
-      <div class="tbl-wrap" style="border:none;">
-        <table>
-          <thead><tr><th>Path</th><th>Views</th></tr></thead>
-          <tbody>
-            <?php foreach ($topPages as $p): ?>
-              <tr><td><?= h($p['path']) ?></td><td><?= (int)$p['n'] ?></td></tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      </div>
-    <?php endif; ?>
-  </section>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -213,12 +169,8 @@ const DATA = <?= json_encode($chartData, $flags) ?>;
     options: { ...base, plugins: { legend: { display: false } }, scales: { y: intAxis, x: { grid: { display: false } } } } });
   make('chFunnel', { type: 'bar', data: { labels: labels(DATA.funnel), datasets: [{ label: 'Submissions', data: nums(DATA.funnel, 'n'), backgroundColor: ['#1a56c4', GOLD, '#5b3fb8', GREY, GREEN] }] },
     options: { ...base, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: intAxis, y: { grid: { display: false } } } } });
-  make('chGrowth', { type: 'line', data: { labels: labels(DATA.growth), datasets: [
-      { label: 'Confirmed', data: nums(DATA.growth, 'confirmed'), borderColor: GREEN, backgroundColor: 'rgba(26,122,74,0.15)', fill: true, tension: 0.25 },
-      { label: 'Pending', data: nums(DATA.growth, 'pending'), borderColor: GOLD, backgroundColor: 'rgba(196,150,60,0.15)', fill: true, tension: 0.25 } ] },
-    options: { ...base, scales: { y: intAxis, x: { grid: { display: false } } } } });
-  make('chViews', { type: 'line', data: { labels: labels(DATA.views), datasets: [{ label: 'Views', data: nums(DATA.views, 'n'), borderColor: PURPLE, backgroundColor: 'rgba(61,48,160,0.12)', fill: true, tension: 0.25, pointRadius: 2 }] },
-    options: { ...base, plugins: { legend: { display: false } }, scales: { y: intAxis, x: { grid: { display: false }, ticks: { maxTicksLimit: 8 } } } } });
+  make('chJobs', { type: 'bar', data: { labels: labels(DATA.jobs), datasets: [{ label: 'Applications', data: nums(DATA.jobs, 'n'), backgroundColor: GREEN }] },
+    options: { ...base, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: intAxis, y: { grid: { display: false } } } } });
 })();
 </script>
 </body>

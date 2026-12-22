@@ -1,5 +1,5 @@
 <?php
-// Authenticated CSV export: export.php?type=submissions|subscribers|pageviews
+// Authenticated CSV export: export.php?type=submissions|subscribers|applications|pageviews
 require_once __DIR__ . '/_common.php'; // redirects to login if not authenticated
 
 /** Neutralise CSV/formula injection: prefix risky leading characters with a single quote. */
@@ -13,7 +13,7 @@ function csv_cell($v): string {
 }
 
 $type = $_GET['type'] ?? '';
-if (!is_string($type) || !in_array($type, ['submissions', 'subscribers', 'pageviews'], true)) {
+if (!is_string($type) || !in_array($type, ['submissions', 'subscribers', 'applications', 'pageviews'], true)) {
     http_response_code(400);
     header('Content-Type: text/plain; charset=UTF-8');
     echo 'Invalid export type.';
@@ -41,6 +41,16 @@ try {
             LEFT JOIN Sector sec ON sec.sector_id = cs.sector_id
             WHERE $where
             ORDER BY s.submitted_at DESC
+        ");
+        $stmt->execute($params);
+    } elseif ($type === 'applications') {
+        [$where, $params] = job_app_filters($_GET);
+        $header = ['Submitted', 'Role', 'First name', 'Last name', 'Email', 'Phone', 'Link', 'Status', 'Status updated', 'Message', 'Notes'];
+        $stmt = $pdo->prepare("
+            SELECT submitted_at, role_title, first_name, last_name, email, phone, profile_url, status, status_updated_at, cover_note, notes
+            FROM Job_Application
+            WHERE $where
+            ORDER BY submitted_at DESC
         ");
         $stmt->execute($params);
     } elseif ($type === 'subscribers') {

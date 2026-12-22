@@ -2,16 +2,16 @@
 -- Run after schema.sql. Companies, people, cities and years are SAMPLE data.
 USE VC_database;
 
-INSERT IGNORE INTO Sector (sector_name) VALUES ('AI & Human-Machine Interfaces');
-INSERT IGNORE INTO Sector (sector_name) VALUES ('AI Trust & Risk');
-INSERT IGNORE INTO Sector (sector_name) VALUES ('Autonomous Systems');
-INSERT IGNORE INTO Sector (sector_name) VALUES ('Computational Biology');
-INSERT IGNORE INTO Sector (sector_name) VALUES ('Industrial Automation');
-INSERT IGNORE INTO Sector (sector_name) VALUES ('Synthetic Biology');
-INSERT IGNORE INTO Stage (stage_name) VALUES ('Pre-seed');
-INSERT IGNORE INTO Stage (stage_name) VALUES ('Seed');
-INSERT IGNORE INTO Stage (stage_name) VALUES ('Series A');
-INSERT IGNORE INTO Stage (stage_name) VALUES ('Series B');
+INSERT INTO Sector (sector_name) SELECT 'AI & Human-Machine Interfaces' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Sector WHERE sector_name='AI & Human-Machine Interfaces');
+INSERT INTO Sector (sector_name) SELECT 'AI Trust & Risk' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Sector WHERE sector_name='AI Trust & Risk');
+INSERT INTO Sector (sector_name) SELECT 'Autonomous Systems' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Sector WHERE sector_name='Autonomous Systems');
+INSERT INTO Sector (sector_name) SELECT 'Computational Biology' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Sector WHERE sector_name='Computational Biology');
+INSERT INTO Sector (sector_name) SELECT 'Industrial Automation' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Sector WHERE sector_name='Industrial Automation');
+INSERT INTO Sector (sector_name) SELECT 'Synthetic Biology' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Sector WHERE sector_name='Synthetic Biology');
+INSERT INTO Stage (stage_name) SELECT 'Pre-seed' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Stage WHERE stage_name='Pre-seed');
+INSERT INTO Stage (stage_name) SELECT 'Seed' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Stage WHERE stage_name='Seed');
+INSERT INTO Stage (stage_name) SELECT 'Series A' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Stage WHERE stage_name='Series A');
+INSERT INTO Stage (stage_name) SELECT 'Series B' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Stage WHERE stage_name='Series B');
 
 INSERT IGNORE INTO Portfolio_Company (slug,name,logo,short_description,description,website,sector_id,stage_id,hq_city,hq_country,latitude,longitude,year_founded,year_invested,sort_order) VALUES ('syntera-labs','Syntera Labs','Pictures/Syntera Labs.webp','Human-machine interfaces for intelligent systems.','This team is developing next-generation human–machine interfaces that merge software intelligence with intuitive design. Their platform enables seamless interaction across autonomous systems, enterprise tools, and emerging digital environments. We back their mission to redefine how people engage with intelligent technology.',NULL,(SELECT sector_id FROM Sector WHERE sector_name='AI & Human-Machine Interfaces'),(SELECT stage_id FROM Stage WHERE stage_name='Seed'),'San Francisco','United States',37.7749,-122.4194,2021,2023,1);
 INSERT IGNORE INTO Portfolio_Company (slug,name,logo,short_description,description,website,sector_id,stage_id,hq_city,hq_country,latitude,longitude,year_founded,year_invested,sort_order) VALUES ('helixon','Helixon','Pictures/Helixon.jpeg','Machine learning for computational medicine.','Focused on computational medicine, this company uses machine learning to accelerate the understanding of biological signals. Their work enables researchers and clinicians to identify patterns previously hidden in complex datasets. The result is faster discovery, clearer diagnostics, and a more precise approach to human health.',NULL,(SELECT sector_id FROM Sector WHERE sector_name='Computational Biology'),(SELECT stage_id FROM Stage WHERE stage_name='Series A'),'Boston','United States',42.3601,-71.0589,2019,2022,2);
@@ -39,3 +39,10 @@ INSERT IGNORE INTO Article (slug,title,summary,body,image,external_url,tags,publ
 Infrastructure has different standards from a feature. It must be measurable, auditable and safe to depend on when conditions change. The most valuable companies in this layer will be the ones that make intelligence trustworthy, not only capable.
 
 That is why we back teams working on evaluation, security, monitoring and the physical systems where mistakes carry real cost.','Pictures/handshake.jpg',NULL,'thesis,ai','2026-05-14 09:00:00');
+
+-- Open roles
+INSERT INTO Job_Opening (slug,title,category,employment_type,location,description,sort_order) SELECT 'investment-associate','Investment Associate','investment','Full-time','San Francisco (hybrid)','Support the investment team across deal flow, technical diligence and work with portfolio companies. A good fit for people with experience in engineering, science or early-stage startups.',1 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Job_Opening WHERE slug='investment-associate');
+INSERT INTO Job_Opening (slug,title,category,employment_type,location,description,sort_order) SELECT 'venture-analyst-intern','Venture Analyst Intern','research','Internship','San Francisco (hybrid)','Research markets and technologies, build competitor maps and help prepare investment memos. Designed for students and recent graduates.',2 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Job_Opening WHERE slug='venture-analyst-intern');
+INSERT INTO Job_Opening (slug,title,category,employment_type,location,description,sort_order) SELECT 'platform-community-manager','Platform & Community Manager','operations','Full-time','San Francisco (hybrid)','Build our community of founders, advisors and investors. Organize events, introductions and resources for portfolio companies.',3 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Job_Opening WHERE slug='platform-community-manager');
+INSERT INTO Job_Opening (slug,title,category,employment_type,location,description,sort_order) SELECT 'scientist-in-residence','Scientist in Residence (Technical Advisor)','research','Part-time','Remote','Take part in technical diligence in AI, computational biology or robotics. A part-time role suited to active researchers.',4 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Job_Opening WHERE slug='scientist-in-residence');
+INSERT INTO Job_Opening (slug,title,category,employment_type,location,description,sort_order) SELECT 'marketing-communications-associate','Marketing & Communications Associate','marketing','Full-time','San Francisco (hybrid)','Shape the voice of Noesis through our website, newsletter, social channels and portfolio company stories.',5 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM Job_Opening WHERE slug='marketing-communications-associate');

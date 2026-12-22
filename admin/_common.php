@@ -22,7 +22,7 @@ admin_require_auth();
 // If the database has not been updated with the latest schema.sql, say so clearly
 // instead of crashing with a database error.
 function admin_schema_ready(PDO $pdo): bool {
-    $need = [['Submission', 'status'], ['Newsletter_Subscriber', 'is_confirmed'], ['Portfolio_Company', 'portfolio_id'], ['Page_View', 'view_id']];
+    $need = [['Submission', 'status'], ['Newsletter_Subscriber', 'is_confirmed'], ['Page_View', 'view_id'], ['Job_Application', 'application_id']];
     try {
         $q = $pdo->prepare('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?');
         foreach ($need as [$t, $col]) {
@@ -57,10 +57,11 @@ function jattr($v): string { return json_encode($v, JSON_HEX_TAG | JSON_HEX_APOS
 
 const PIPELINE_STATUSES = ['new', 'reviewing', 'meeting', 'passed', 'invested'];
 const SUBSCRIBER_STATES = ['confirmed', 'pending', 'unsubscribed'];
+const JOB_APP_STATUSES = ['new', 'reviewing', 'interview', 'offer', 'rejected'];
 
-/** Top navigation (Submissions, Content, Dashboard, Log out). $active: submissions|content|dashboard */
+/** Top navigation (Board, Analytics, Log out). $active: submissions|dashboard */
 function admin_nav(string $active): void {
-    $items = ['submissions' => ['index.php', 'Submissions'], 'content' => ['content.php', 'Content'], 'dashboard' => ['dashboard.php', 'Dashboard']];
+    $items = ['submissions' => ['index.php', 'Board'], 'dashboard' => ['dashboard.php', 'Analytics']];
     echo '<header class="adm-header"><div class="adm-brand">Noesis Ventures <span>· Admin</span></div><nav class="adm-nav" aria-label="Admin">';
     foreach ($items as $key => [$href, $label]) {
         echo '<a href="' . h($href) . '" class="adm-nav-link' . ($key === $active ? ' active' : '') . '">' . h($label) . '</a>';
@@ -133,3 +134,26 @@ function subscriber_filters(array $src): array {
 
 /** Shared CSS for the new admin pages (dashboard, content). */
 function admin_css_link(): void { echo '<link rel="stylesheet" href="admin.css" />'; }
+
+/** Validated job-application filters. Returns [whereSQL, params, cleanedFilters]. */
+function job_app_filters(array $src): array {
+    $f = [
+        'asearch'    => mb_substr(trim((string)($src['asearch'] ?? '')), 0, 100),
+        'astatus'    => in_array($src['astatus'] ?? '', JOB_APP_STATUSES, true) ? $src['astatus'] : '',
+        'arole'      => mb_substr(trim((string)($src['arole'] ?? '')), 0, 150),
+        'adate_from' => clean_date($src['adate_from'] ?? ''),
+        'adate_to'   => clean_date($src['adate_to'] ?? ''),
+    ];
+    $where = ['1=1'];
+    $p = [];
+    if ($f['asearch'] !== '') {
+        $like = '%' . like_escape($f['asearch']) . '%';
+        $where[] = '(first_name LIKE ? OR last_name LIKE ? OR email LIKE ?)';
+        array_push($p, $like, $like, $like);
+    }
+    if ($f['astatus'] !== '')    { $where[] = 'status = ?';                $p[] = $f['astatus']; }
+    if ($f['arole'] !== '')      { $where[] = 'role_title = ?';            $p[] = $f['arole']; }
+    if ($f['adate_from'] !== '') { $where[] = 'DATE(submitted_at) >= ?';   $p[] = $f['adate_from']; }
+    if ($f['adate_to'] !== '')   { $where[] = 'DATE(submitted_at) <= ?';   $p[] = $f['adate_to']; }
+    return [implode(' AND ', $where), $p, $f];
+}

@@ -52,7 +52,7 @@
         <li><a href="team.html">Team</a></li>
         <li><a href="news.html">News</a></li>
         <li><a href="careers.html">Careers</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <li><a href="contact.html">Application</a></li>
       </ul>
     </nav>
   </header>
@@ -75,7 +75,7 @@
     <section class="portfolio-grid-section">
       <div class="portfolio-grid">
         <!-- Syntera -->
-        <article class="company-card reveal" id="syntera-labs" data-sector="AI &amp; Human-Machine Interfaces" data-stage="Seed" data-year="2023">
+        <article class="company-card reveal" id="syntera-labs" data-name="Syntera Labs" data-city="San Francisco" data-country="United States" data-lat="37.7749" data-lng="-122.4194" data-sector="AI &amp; Human-Machine Interfaces" data-stage="Seed" data-year="2023">
           <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Syntera Labs.webp" alt="Syntera Labs logo"></div>
 
           <h3>
@@ -94,7 +94,7 @@
         </article>
 
         <!-- Helixon -->
-        <article class="company-card reveal" id="helixon" data-sector="Computational Biology" data-stage="Series A" data-year="2022">
+        <article class="company-card reveal" id="helixon" data-name="Helixon" data-city="Boston" data-country="United States" data-lat="42.3601" data-lng="-71.0589" data-sector="Computational Biology" data-stage="Series A" data-year="2022">
           <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Helixon.jpeg" alt="Helixon logo"></div>
 
           <h3>
@@ -113,7 +113,7 @@
         </article>
 
         <!-- Fortiq -->
-        <article class="company-card reveal" id="fortiq" data-sector="AI Trust &amp; Risk" data-stage="Seed" data-year="2023">
+        <article class="company-card reveal" id="fortiq" data-name="Fortiq" data-city="New York" data-country="United States" data-lat="40.7128" data-lng="-74.006" data-sector="AI Trust &amp; Risk" data-stage="Seed" data-year="2023">
           <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Fortiq.png" alt="Fortiq logo"></div>
 
           <h3>
@@ -132,7 +132,7 @@
         </article>
 
         <!-- Navion -->
-        <article class="company-card reveal" id="navion" data-sector="Autonomous Systems" data-stage="Series A" data-year="2022">
+        <article class="company-card reveal" id="navion" data-name="Navion" data-city="Munich" data-country="Germany" data-lat="48.1351" data-lng="11.582" data-sector="Autonomous Systems" data-stage="Series A" data-year="2022">
           <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Navion.png" alt="Navion logo"></div>
 
           <h3>
@@ -151,7 +151,7 @@
         </article>
 
         <!-- OptimaForge -->
-        <article class="company-card reveal" id="optimaforge" data-sector="Industrial Automation" data-stage="Pre-seed" data-year="2024">
+        <article class="company-card reveal" id="optimaforge" data-name="OptimaForge" data-city="Pittsburgh" data-country="United States" data-lat="40.4406" data-lng="-79.9959" data-sector="Industrial Automation" data-stage="Pre-seed" data-year="2024">
           <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/OptimaForge.jpeg" alt="OptimaForge logo"></div>
 
           <h3>
@@ -170,7 +170,7 @@
         </article>
 
         <!-- Arctis -->
-        <article class="company-card reveal" id="arctis" data-sector="Synthetic Biology" data-stage="Seed" data-year="2024">
+        <article class="company-card reveal" id="arctis" data-name="Arctis" data-city="Cambridge" data-country="United Kingdom" data-lat="52.2053" data-lng="0.1218" data-sector="Synthetic Biology" data-stage="Seed" data-year="2024">
           <div class="company-logo"><img loading="lazy" decoding="async" src="Pictures/Arctis.png" alt="Arctis logo"></div>
 
           <h3>
@@ -190,13 +190,12 @@
       </div>
     </section>
 
-    <!-- WHERE WE INVEST (shown by content.js when portfolio data loads) -->
-    <section id="where-we-invest" class="invest-map-section" aria-labelledby="investMapTitle" hidden>
+    <!-- WHERE WE INVEST (map is built by content.js; works with the built-in data too) -->
+    <section id="where-we-invest" class="invest-map-section" aria-labelledby="investMapTitle">
       <div class="invest-map-inner">
         <h3 id="investMapTitle" class="invest-map-title">WHERE WE INVEST</h3>
         <div id="investMap" class="invest-map" role="region" aria-label="Map of portfolio company headquarters"></div>
-        <p class="map-note" hidden>The interactive map could not be loaded. Our companies are listed below.</p>
-        <ul id="mapCities" class="map-cities"></ul>
+        <p class="map-note" hidden>The interactive map could not be loaded.</p>
       </div>
     </section>
   </main>
@@ -210,7 +209,7 @@
         <a href="team.html">Team</a>
         <a href="news.html">News</a>
         <a href="careers.html">Careers</a>
-        <a href="contact.html">Contact</a>
+        <a href="contact.html">Application</a>
         <a href="newsletter.html">Newsletter</a>
         <a href="privacy.html">Privacy</a>
         <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button>
@@ -241,6 +240,13 @@
         autonomous systems, enterprise tools, and emerging digital environments. We back their
         mission to redefine how people engage with intelligent technology.
       </p>
+      <dl class="modal-facts">
+        <dt>Sector</dt><dd>AI &amp; Human-Machine Interfaces</dd>
+        <dt>Stage</dt><dd>Seed</dd>
+        <dt>Headquarters</dt><dd>San Francisco, United States</dd>
+        <dt>Invested</dt><dd>2023</dd>
+        <dt>Founded</dt><dd>2021</dd>
+      </dl>
     </div>
   </div>
 
@@ -257,6 +263,13 @@
         identify patterns previously hidden in complex datasets. The result is faster discovery,
         clearer diagnostics, and a more precise approach to human health.
       </p>
+      <dl class="modal-facts">
+        <dt>Sector</dt><dd>Computational Biology</dd>
+        <dt>Stage</dt><dd>Series A</dd>
+        <dt>Headquarters</dt><dd>Boston, United States</dd>
+        <dt>Invested</dt><dd>2022</dd>
+        <dt>Founded</dt><dd>2019</dd>
+      </dl>
     </div>
   </div>
 
@@ -273,6 +286,13 @@
         decision frameworks. As intelligent systems become central to global industries, their
         platform supports the integrity required for adoption at scale.
       </p>
+      <dl class="modal-facts">
+        <dt>Sector</dt><dd>AI Trust &amp; Risk</dd>
+        <dt>Stage</dt><dd>Seed</dd>
+        <dt>Headquarters</dt><dd>New York, United States</dd>
+        <dt>Invested</dt><dd>2023</dd>
+        <dt>Founded</dt><dd>2021</dd>
+      </dl>
     </div>
   </div>
 
@@ -289,6 +309,13 @@
         advanced sensing, adaptive algorithms, and safety-critical design — forming the backbone of
         next-generation autonomous platforms.
       </p>
+      <dl class="modal-facts">
+        <dt>Sector</dt><dd>Autonomous Systems</dd>
+        <dt>Stage</dt><dd>Series A</dd>
+        <dt>Headquarters</dt><dd>Munich, Germany</dd>
+        <dt>Invested</dt><dd>2022</dd>
+        <dt>Founded</dt><dd>2020</dd>
+      </dl>
     </div>
   </div>
 
@@ -305,6 +332,13 @@
         technology enhances efficiency, reduces operational risk, and supports the transition toward
         fully adaptive industrial systems.
       </p>
+      <dl class="modal-facts">
+        <dt>Sector</dt><dd>Industrial Automation</dd>
+        <dt>Stage</dt><dd>Pre-seed</dd>
+        <dt>Headquarters</dt><dd>Pittsburgh, United States</dd>
+        <dt>Invested</dt><dd>2024</dd>
+        <dt>Founded</dt><dd>2023</dd>
+      </dl>
     </div>
   </div>
 
@@ -321,6 +355,13 @@
         complex biological systems, enabling breakthroughs in therapeutics, materials, and
         sustainable production.
       </p>
+      <dl class="modal-facts">
+        <dt>Sector</dt><dd>Synthetic Biology</dd>
+        <dt>Stage</dt><dd>Seed</dd>
+        <dt>Headquarters</dt><dd>Cambridge, United Kingdom</dd>
+        <dt>Invested</dt><dd>2024</dd>
+        <dt>Founded</dt><dd>2022</dd>
+      </dl>
     </div>
   </div>
 

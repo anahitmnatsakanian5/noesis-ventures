@@ -75,6 +75,7 @@
       var loc = [c.hq_city, c.hq_country].filter(Boolean).join(', ');
       if (loc) facts.push(['Headquarters', loc]);
       if (c.year_invested) facts.push(['Invested', String(c.year_invested)]);
+      if (c.year_founded) facts.push(['Founded', String(c.year_founded)]);
       if (facts.length) {
         var dl = el('dl', { class: 'modal-facts' });
         facts.forEach(function (f) {
@@ -345,9 +346,17 @@
         return { sector: card.dataset.sector || '', stage: card.dataset.stage || '', year_invested: card.dataset.year || '' };
       });
       if (staticCompanies.length) buildFilters(staticGrid, staticCompanies);
+      // map data from the built-in cards, used when the database is not available
+      var staticMapData = Array.prototype.map.call(staticGrid.querySelectorAll('.company-card[data-lat]'), function (card) {
+        return {
+          slug: card.id, name: card.dataset.name || card.id, hq_city: card.dataset.city || '', hq_country: card.dataset.country || '',
+          sector: card.dataset.sector || '', latitude: parseFloat(card.dataset.lat), longitude: parseFloat(card.dataset.lng)
+        };
+      });
       fetchJSON('api/portfolio.php').then(function (d) {
         if (d && d.companies && d.companies.length) renderPortfolio(d.companies);
-      }).catch(function () {});
+        else buildMap(staticMapData);
+      }).catch(function () { buildMap(staticMapData); });
     }
     if (document.querySelector('.team-grid')) {
       fetchJSON('api/team.php').then(function (d) {

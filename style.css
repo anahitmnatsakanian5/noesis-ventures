@@ -1274,3 +1274,15 @@ footer {
 .prose h3 { font-size: 1.3rem; letter-spacing: 0.08em; color: var(--heading); margin: 40px 0 12px; }
 .prose p, .prose li { color: var(--muted); line-height: 1.9; }
 .prose a { color: var(--gold-deep); }
+
+/* careers application form */
+.apply-window { max-height: calc(100vh - 40px); overflow-y: auto; }
+.apply-role { margin: -6px 0 18px; color: var(--gold-deep); font-style: italic; }
+.apply-form { max-width: none; gap: 16px; }
+.apply-form textarea {
+  width: 100%; margin-top: 6px; padding: 13px 15px; background: var(--white); color: var(--text);
+  border: 1px solid var(--rule); border-radius: 2px; font-family: var(--font-body); font-size: 0.98rem; resize: vertical;
+}
+.apply-form textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176, 141, 62, 0.18); }
+.apply-form .newsletter-submit { width: 100%; }
+.apply-backdrop { z-index: 1200; }

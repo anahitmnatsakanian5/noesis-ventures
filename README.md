@@ -12,7 +12,7 @@ Website for Noesis Ventures, a fictional early-stage venture capital fund invest
 ## Features
 - Portfolio, team and news loaded from the database, with filters and an interactive map; static HTML is the fallback if the database is empty
 - Newsletter double opt-in with confirmation and unsubscribe links; confirmation emails for pitches
-- Admin: deal pipeline (status and notes), dashboard with charts, CSV export, content manager, page-view analytics
+- Admin: board for form submissions (status and notes) and newsletter subscribers, analytics charts, CSV export. Sectors and stages are built in.
 - Cookie banner and privacy policy; page-view analytics only run after consent and store no IP addresses
 
 ## Run it locally (XAMPP)
@@ -25,7 +25,7 @@ Website for Noesis Ventures, a fictional early-stage venture capital fund invest
 Emails are also written to `logs/mail.log`, so you can open confirmation links without a mail server. Optional settings: `MAIL_FROM`, `SITE_URL`, `TEAM_EMAIL`, `MAIL_LOG`.
 
 ## Admin panel
-`/admin/login.php`. The password is stored as a hash in `config.php` (`ADMIN_PASSWORD_HASH`); the comment there shows how to generate a new one. Change the default before any real deployment.
+`/admin/login.php`. The password is stored as a hash in `auth_config.php` (`ADMIN_PASSWORD_HASH`); the comment there shows how to generate a new one. Change the default before any real deployment.
 
 ## Before going live
 - Replace `https://noesis.vc` in `sitemap.xml` and `robots.txt` with the real domain.

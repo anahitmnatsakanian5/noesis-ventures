@@ -231,6 +231,42 @@ try {
             break;
 
         // ============================================================
+        // JOB APPLICATIONS
+        // ============================================================
+
+        case 'update_application_status':
+            $id     = (int)($_POST['application_id'] ?? 0);
+            $status = $_POST['status'] ?? '';
+            if (!$id) throw new UserError('Missing application ID.');
+            if (!is_string($status) || !in_array($status, ['new', 'reviewing', 'interview', 'offer', 'rejected'], true)) {
+                throw new UserError('Invalid status.');
+            }
+            $stmt = $pdo->prepare("UPDATE Job_Application SET status = ?, status_updated_at = NOW() WHERE application_id = ?");
+            $stmt->execute([$status, $id]);
+            echo json_encode(['success' => true, 'message' => 'Status updated.', 'updated_at' => date('d M Y H:i')]);
+            break;
+
+        case 'save_application_notes':
+            $id    = (int)($_POST['application_id'] ?? 0);
+            $notes = $_POST['notes'] ?? '';
+            if (!$id) throw new UserError('Missing application ID.');
+            if (!is_string($notes)) throw new UserError('Invalid notes.');
+            $notes = trim($notes);
+            if (mb_strlen($notes) > 5000) throw new UserError('Notes are too long (max 5000 characters).');
+            $stmt = $pdo->prepare("UPDATE Job_Application SET notes = ? WHERE application_id = ?");
+            $stmt->execute([$notes === '' ? null : $notes, $id]);
+            echo json_encode(['success' => true, 'message' => 'Notes saved.']);
+            break;
+
+        case 'delete_application':
+            $id = (int)($_POST['application_id'] ?? 0);
+            if (!$id) throw new UserError('Missing application ID.');
+            $stmt = $pdo->prepare("DELETE FROM Job_Application WHERE application_id = ?");
+            $stmt->execute([$id]);
+            echo json_encode(['success' => true, 'message' => 'Application deleted.']);
+            break;
+
+        // ============================================================
         // NEWSLETTER SUBSCRIBERS
         // ============================================================
 
@@ -271,76 +307,6 @@ try {
             $stmt = $pdo->prepare("DELETE FROM Newsletter_Subscriber WHERE subscriber_id = ?");
             $stmt->execute([$id]);
             echo json_encode(['success' => true, 'message' => 'Subscriber deleted.']);
-            break;
-
-        // ============================================================
-        // SECTORS
-        // ============================================================
-
-        case 'add_sector':
-            $name = trim($_POST['sector_name'] ?? '');
-            if (!$name) throw new UserError('Sector name is required.');
-            $stmt = $pdo->prepare("INSERT INTO Sector (sector_name) VALUES (?)");
-            $stmt->execute([$name]);
-            echo json_encode(['success' => true, 'message' => 'Sector added.']);
-            break;
-
-        case 'edit_sector':
-            $id   = (int)($_POST['sector_id']   ?? 0);
-            $name = trim($_POST['sector_name']  ?? '');
-            if (!$id || !$name) throw new UserError('Sector ID and name are required.');
-            $stmt = $pdo->prepare("UPDATE Sector SET sector_name = ? WHERE sector_id = ?");
-            $stmt->execute([$name, $id]);
-            echo json_encode(['success' => true, 'message' => 'Sector updated.']);
-            break;
-
-        case 'delete_sector':
-            $id = (int)($_POST['sector_id'] ?? 0);
-            if (!$id) throw new UserError('Missing sector ID.');
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM Company_Sector WHERE sector_id = ?");
-            $stmt->execute([$id]);
-            if ($stmt->fetchColumn() > 0) {
-                echo json_encode(['success' => false, 'message' => 'Cannot delete: companies are linked to this sector.']);
-                break;
-            }
-            $stmt = $pdo->prepare("DELETE FROM Sector WHERE sector_id = ?");
-            $stmt->execute([$id]);
-            echo json_encode(['success' => true, 'message' => 'Sector deleted.']);
-            break;
-
-        // ============================================================
-        // STAGES
-        // ============================================================
-
-        case 'add_stage':
-            $name = trim($_POST['stage_name'] ?? '');
-            if (!$name) throw new UserError('Stage name is required.');
-            $stmt = $pdo->prepare("INSERT INTO Stage (stage_name) VALUES (?)");
-            $stmt->execute([$name]);
-            echo json_encode(['success' => true, 'message' => 'Stage added.']);
-            break;
-
-        case 'edit_stage':
-            $id   = (int)($_POST['stage_id']   ?? 0);
-            $name = trim($_POST['stage_name']  ?? '');
-            if (!$id || !$name) throw new UserError('Stage ID and name are required.');
-            $stmt = $pdo->prepare("UPDATE Stage SET stage_name = ? WHERE stage_id = ?");
-            $stmt->execute([$name, $id]);
-            echo json_encode(['success' => true, 'message' => 'Stage updated.']);
-            break;
-
-        case 'delete_stage':
-            $id = (int)($_POST['stage_id'] ?? 0);
-            if (!$id) throw new UserError('Missing stage ID.');
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM Submission WHERE stage_id = ?");
-            $stmt->execute([$id]);
-            if ($stmt->fetchColumn() > 0) {
-                echo json_encode(['success' => false, 'message' => 'Cannot delete: submissions are linked to this stage.']);
-                break;
-            }
-            $stmt = $pdo->prepare("DELETE FROM Stage WHERE stage_id = ?");
-            $stmt->execute([$id]);
-            echo json_encode(['success' => true, 'message' => 'Stage deleted.']);
             break;
 
         default:

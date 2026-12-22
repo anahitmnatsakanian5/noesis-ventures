@@ -52,7 +52,7 @@
         <li><a href="team.html">Team</a></li>
         <li><a href="news.html">News</a></li>
         <li><a href="careers.html" class="active" aria-current="page">Careers</a></li>
-        <li><a href="contact.html">Contact</a></li>
+        <li><a href="contact.html">Application</a></li>
       </ul>
     </nav>
   </header>
@@ -91,7 +91,7 @@
             <p class="role-meta"><span>Full-time</span> · <span>San Francisco (hybrid)</span></p>
             <p>Support the investment team across deal flow, technical diligence and work with portfolio companies. A good fit for people with experience in engineering, science or early-stage startups.</p>
           </div>
-          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Investment%20Associate">Apply</a>
+          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Investment%20Associate" data-apply="investment-associate" data-title="Investment Associate">Apply</a>
         </article>
         <article class="role-card reveal" data-category="research">
           <div>
@@ -99,7 +99,7 @@
             <p class="role-meta"><span>Internship</span> · <span>San Francisco (hybrid)</span></p>
             <p>Research markets and technologies, build competitor maps and help prepare investment memos. Designed for students and recent graduates.</p>
           </div>
-          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Venture%20Analyst%20Intern">Apply</a>
+          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Venture%20Analyst%20Intern" data-apply="venture-analyst-intern" data-title="Venture Analyst Intern">Apply</a>
         </article>
         <article class="role-card reveal" data-category="operations">
           <div>
@@ -107,7 +107,7 @@
             <p class="role-meta"><span>Full-time</span> · <span>San Francisco (hybrid)</span></p>
             <p>Build our community of founders, advisors and investors. Organize events, introductions and resources for portfolio companies.</p>
           </div>
-          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Platform%20and%20Community%20Manager">Apply</a>
+          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Platform%20and%20Community%20Manager" data-apply="platform-community-manager" data-title="Platform &amp; Community Manager">Apply</a>
         </article>
         <article class="role-card reveal" data-category="research">
           <div>
@@ -115,7 +115,7 @@
             <p class="role-meta"><span>Part-time</span> · <span>Remote</span></p>
             <p>Take part in technical diligence in AI, computational biology or robotics. A part-time role suited to active researchers.</p>
           </div>
-          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Scientist%20in%20Residence%20Technical%20Advisor">Apply</a>
+          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Scientist%20in%20Residence%20Technical%20Advisor" data-apply="scientist-in-residence" data-title="Scientist in Residence (Technical Advisor)">Apply</a>
         </article>
         <article class="role-card reveal" data-category="marketing">
           <div>
@@ -123,7 +123,7 @@
             <p class="role-meta"><span>Full-time</span> · <span>San Francisco (hybrid)</span></p>
             <p>Shape the voice of Noesis through our website, newsletter, social channels and portfolio company stories.</p>
           </div>
-          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Marketing%20and%20Communications%20Associate">Apply</a>
+          <a class="home-link" href="mailto:contact@noesis.vc?subject=Application%3A%20Marketing%20and%20Communications%20Associate" data-apply="marketing-communications-associate" data-title="Marketing &amp; Communications Associate">Apply</a>
         </article>
         </div>
         <p class="role-none" id="roleNone" hidden>There are no open roles in this category.</p>
@@ -134,7 +134,7 @@
       <div class="careers-inner careers-general">
         <h2 class="reveal">DON'T SEE THE RIGHT ROLE?</h2>
         <p class="reveal">We are always glad to meet exceptional people. Send us your CV and a short note on why you would like to join Noesis.</p>
-        <a class="cta reveal" href="mailto:contact@noesis.vc?subject=General%20application">Send a general application</a>
+        <a class="cta reveal" href="mailto:contact@noesis.vc?subject=General%20application" data-apply="" data-title="General application">Send a general application</a>
       </div>
     </section>
 
@@ -151,6 +151,28 @@
     </section>
   </main>
 
+
+  <!-- APPLICATION FORM (opens from every Apply button) -->
+  <div class="modal-backdrop apply-backdrop" id="applyModal" role="dialog" aria-modal="true" aria-labelledby="applyTitle">
+    <div class="modal-window apply-window">
+      <button class="modal-close" type="button" data-apply-close aria-label="Close">&times;</button>
+      <h3 id="applyTitle">APPLY</h3>
+      <p class="apply-role" id="applyRole"></p>
+      <form id="applyForm" class="newsletter-form apply-form" novalidate>
+        <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="role" id="applyRoleField" value="">
+        <label><span class="label-text">Name</span><input type="text" name="name" required></label>
+        <label><span class="label-text">Surname</span><input type="text" name="surname" required></label>
+        <label><span class="label-text">Email</span><input type="email" name="email" required></label>
+        <label><span class="opt-text">Phone (optional)</span><input type="tel" name="phone"></label>
+        <label><span class="opt-text">CV or LinkedIn link (optional)</span><input type="url" name="profile_url" placeholder="https://"></label>
+        <label><span class="opt-text">Message (optional)</span><textarea name="note" rows="4" maxlength="3000"></textarea></label>
+        <button type="submit" class="cta newsletter-submit">SEND APPLICATION</button>
+        <div id="applyMessage" class="form-message" aria-live="polite"></div>
+      </form>
+    </div>
+  </div>
+
   <!-- FOOTER -->
  <footer>
     <div class="footer-inner">
@@ -160,7 +182,7 @@
         <a href="team.html">Team</a>
         <a href="news.html">News</a>
         <a href="careers.html">Careers</a>
-        <a href="contact.html">Contact</a>
+        <a href="contact.html">Application</a>
         <a href="newsletter.html">Newsletter</a>
         <a href="privacy.html">Privacy</a>
         <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button>
@@ -183,23 +205,127 @@
   <script src="analytics.js" defer></script>
 
   <script>
-    // Role filter
+    // Open roles: the built-in cards stay as a fallback; roles from the database replace them when available.
     (function () {
+      var list = document.querySelector('.role-list');
       var buttons = document.querySelectorAll('.role-filter');
-      var cards = document.querySelectorAll('.role-card');
       var none = document.getElementById('roleNone');
+
+      function applyFilter(f) {
+        var shown = 0;
+        document.querySelectorAll('.role-card').forEach(function (c) {
+          var show = f === 'all' || c.getAttribute('data-category') === f;
+          c.hidden = !show;
+          if (show) { shown++; c.classList.add('is-visible'); }
+        });
+        none.hidden = shown !== 0;
+      }
       buttons.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var f = btn.getAttribute('data-filter');
-          var shown = 0;
           buttons.forEach(function (b) { b.classList.toggle('active', b === btn); });
-          cards.forEach(function (c) {
-            var show = f === 'all' || c.getAttribute('data-category') === f;
-            c.hidden = !show;
-            if (show) { shown++; c.classList.add('is-visible'); }
-          });
-          none.hidden = shown !== 0;
+          applyFilter(btn.getAttribute('data-filter'));
         });
+      });
+
+      function node(tag, cls, text) {
+        var n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (text !== undefined) n.textContent = text;
+        return n;
+      }
+      function render(jobs) {
+        var frag = document.createDocumentFragment();
+        jobs.forEach(function (j) {
+          var card = node('article', 'role-card reveal is-visible');
+          card.setAttribute('data-category', j.category);
+          var box = document.createElement('div');
+          box.appendChild(node('h4', '', j.title));
+          var meta = node('p', 'role-meta');
+          meta.appendChild(node('span', '', j.employment_type));
+          meta.appendChild(document.createTextNode(' \u00b7 '));
+          meta.appendChild(node('span', '', j.location));
+          box.appendChild(meta);
+          if (j.description) box.appendChild(node('p', '', j.description));
+          card.appendChild(box);
+          var a = node('a', 'home-link', 'Apply');
+          a.href = 'mailto:contact@noesis.vc?subject=' + encodeURIComponent('Application: ' + j.title);
+          a.setAttribute('data-apply', j.slug);
+          a.setAttribute('data-title', j.title);
+          card.appendChild(a);
+          frag.appendChild(card);
+        });
+        list.replaceChildren(frag);
+        var active = document.querySelector('.role-filter.active');
+        applyFilter(active ? active.getAttribute('data-filter') : 'all');
+      }
+
+      if (list && window.fetch) {
+        fetch('api/jobs.php', { headers: { Accept: 'application/json' } })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (d) { if (d && d.jobs && d.jobs.length) render(d.jobs); })
+          .catch(function () {});
+      }
+    })();
+
+    // Application form (one form for every role; the role is chosen by the Apply button)
+    (function () {
+      var modal = document.getElementById('applyModal');
+      var form = document.getElementById('applyForm');
+      var msg = document.getElementById('applyMessage');
+      var roleLabel = document.getElementById('applyRole');
+      var roleField = document.getElementById('applyRoleField');
+      if (!modal || !form) return;
+      var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      function openForm(slug, title) {
+        roleField.value = slug || '';
+        roleLabel.textContent = title || 'General application';
+        msg.textContent = ''; msg.className = 'form-message';
+        form.reset(); roleField.value = slug || '';
+        form.querySelectorAll('.input-error').forEach(function (i) { i.classList.remove('input-error'); });
+        modal.classList.add('is-open');
+        document.body.classList.add('no-scroll');
+        var first = form.querySelector('input[name="name"]');
+        if (first) setTimeout(function () { first.focus(); }, 60);
+      }
+      function closeForm() {
+        modal.classList.remove('is-open');
+        document.body.classList.remove('no-scroll');
+      }
+
+      // works for built-in and database roles (event delegation); without JavaScript the mailto link still works
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('[data-apply]') : null;
+        if (a) { e.preventDefault(); openForm(a.getAttribute('data-apply'), a.getAttribute('data-title')); return; }
+        if (e.target.closest && e.target.closest('[data-apply-close]')) closeForm();
+        else if (e.target === modal) closeForm();
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeForm(); });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        msg.textContent = ''; msg.className = 'form-message';
+        var bad = false;
+        form.querySelectorAll('input[required]').forEach(function (i) {
+          var v = i.value.trim();
+          var ok = i.type === 'email' ? emailPattern.test(v) : v !== '';
+          i.classList.toggle('input-error', !ok);
+          if (!ok) bad = true;
+        });
+        if (bad) { msg.textContent = 'Please fill in your name, surname and a valid email address.'; msg.classList.add('form-error'); return; }
+        var btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+        fetch('process_job_application.php', { method: 'POST', body: new FormData(form) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            msg.textContent = d.message || 'Done.';
+            msg.classList.add(d.success ? 'form-success' : 'form-error');
+            if (d.success) form.reset();
+          })
+          .catch(function () {
+            msg.textContent = 'We could not send your application right now. Please email contact@noesis.vc instead.';
+            msg.classList.add('form-error');
+          })
+          .then(function () { btn.disabled = false; });
       });
     })();
   </script>

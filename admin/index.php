@@ -3,7 +3,7 @@ require_once __DIR__ . '/_common.php'; // session, auth check, CSRF token, h(), 
 
 // ─── Active tab ─────────────────────────────────────────────────────────────
 $tab = $_GET['tab'] ?? 'submissions';
-if (!in_array($tab, ['submissions', 'newsletter', 'sectors', 'stages'], true)) {
+if (!in_array($tab, ['submissions', 'newsletter', 'applications'], true)) {
     $tab = 'submissions';
 }
 
@@ -60,25 +60,17 @@ function subscriber_state(array $s): string {
     return !empty($s['is_confirmed']) ? 'confirmed' : 'pending';
 }
 
-// ─── SECTORS ────────────────────────────────────────────────────────────────
-$sectors = $pdo->query("
-    SELECT sec.sector_id, sec.sector_name,
-           COUNT(cs.company_id) AS company_count
-    FROM Sector sec
-    LEFT JOIN Company_Sector cs ON cs.sector_id = sec.sector_id
-    GROUP BY sec.sector_id
-    ORDER BY sec.sector_name
-")->fetchAll();
-
-// ─── STAGES ─────────────────────────────────────────────────────────────────
-$stages = $pdo->query("
-    SELECT st.stage_id, st.stage_name,
-           COUNT(s.submission_id) AS submission_count
-    FROM Stage st
-    LEFT JOIN Submission s ON s.stage_id = st.stage_id
-    GROUP BY st.stage_id
-    ORDER BY st.stage_name
-")->fetchAll();
+// ─── JOB APPLICATIONS query with (validated) filters ───────────────────────
+[$aWhereSQL, $aParams, $af] = job_app_filters($_GET);
+$aStmt = $pdo->prepare("SELECT * FROM Job_Application WHERE $aWhereSQL ORDER BY submitted_at DESC");
+$aStmt->execute($aParams);
+$applications = $aStmt->fetchAll();
+$appRoles = $pdo->query("SELECT DISTINCT role_title FROM Job_Application ORDER BY role_title")->fetchAll(PDO::FETCH_COLUMN);
+$appExportQs = http_build_query(array_filter(['type' => 'applications'] + $af, fn($v) => $v !== '' && $v !== null));
+$appCounts = array_fill_keys(JOB_APP_STATUSES, 0);
+foreach ($pdo->query("SELECT status, COUNT(*) AS n FROM Job_Application GROUP BY status")->fetchAll() as $r) {
+    if (isset($appCounts[$r['status']])) $appCounts[$r['status']] = (int)$r['n'];
+}
 
 // Helper to keep current GET params when building filter URLs
 function filterUrl(array $override = []): string {
@@ -96,7 +88,7 @@ $nlExportQs  = http_build_query(array_filter(['type' => 'subscribers'] + $nf, fn
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="<?= h($_SESSION['csrf_token']) ?>" />
-  <title>Submissions — Noesis Ventures Admin</title>
+  <title>Board — Noesis Ventures Admin</title>
   <link rel="stylesheet" href="admin.css" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -492,8 +484,7 @@ $nlExportQs  = http_build_query(array_filter(['type' => 'subscribers'] + $nf, fn
 <nav class="adm-tabs">
   <a href="?tab=submissions" class="adm-tab <?= $tab==='submissions' ? 'active' : '' ?>">Submissions</a>
   <a href="?tab=newsletter"  class="adm-tab <?= $tab==='newsletter'  ? 'active' : '' ?>">Newsletter</a>
-  <a href="?tab=sectors"     class="adm-tab <?= $tab==='sectors'     ? 'active' : '' ?>">Sectors</a>
-  <a href="?tab=stages"      class="adm-tab <?= $tab==='stages'      ? 'active' : '' ?>">Stages</a>
+  <a href="?tab=applications" class="adm-tab <?= $tab==='applications' ? 'active' : '' ?>">Job Applications</a>
 </nav>
 
 <main class="adm-main">
@@ -719,73 +710,109 @@ $nlExportQs  = http_build_query(array_filter(['type' => 'subscribers'] + $nf, fn
     </table>
   </div>
 
-<?php /* ═══════════════ SECTORS ═══════════════ */ elseif ($tab === 'sectors'): ?>
+<?php /* ═══════════════ JOB APPLICATIONS ═══════════════ */ elseif ($tab === 'applications'): ?>
 
   <div class="section-header">
-    <div class="section-title">Sectors <span class="section-count"><?= count($sectors) ?> total</span></div>
-    <button class="btn-add" onclick="openAddSector()">+ Add Sector</button>
+    <div class="section-title">Job Applications <span class="section-count"><?= count($applications) ?> result<?= count($applications) !== 1 ? 's' : '' ?></span></div>
+    <div class="header-actions">
+      <a class="btn-export" href="export.php?<?= h($appExportQs) ?>">Export CSV</a>
+    </div>
   </div>
 
-  <div style="margin-bottom:12px;">
-    <input type="text" id="sectorSearch" placeholder="Search sectors…" oninput="filterTable('sectorTable', this.value)"
-      style="padding:8px 12px;border:1px solid #ccc;border-radius:3px;font-size:0.88rem;width:260px;outline:none;" />
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+    <?php foreach (JOB_APP_STATUSES as $stKey): ?>
+      <a class="status-count st-<?= h($stKey) ?> <?= $af['astatus'] === $stKey ? 'active' : '' ?>" href="<?= h(filterUrl(['tab' => 'applications', 'astatus' => $af['astatus'] === $stKey ? '' : $stKey])) ?>"><?= h(ucfirst($stKey)) ?>: <?= (int)$appCounts[$stKey] ?></a>
+    <?php endforeach; ?>
   </div>
+
+  <form method="GET" action="">
+    <input type="hidden" name="tab" value="applications" />
+    <div class="filter-bar">
+      <div class="filter-group" style="min-width:220px;">
+        <label>Search (name, email)</label>
+        <input type="text" name="asearch" value="<?= h($af['asearch']) ?>" placeholder="Search…" />
+      </div>
+      <div class="filter-group">
+        <label>Role</label>
+        <select name="arole">
+          <option value="">All roles</option>
+          <?php foreach ($appRoles as $rt): ?>
+            <option value="<?= h($rt) ?>" <?= $af['arole'] === $rt ? 'selected' : '' ?>><?= h($rt) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status</label>
+        <select name="astatus">
+          <option value="">All</option>
+          <?php foreach (JOB_APP_STATUSES as $stKey): ?>
+            <option value="<?= h($stKey) ?>" <?= $af['astatus'] === $stKey ? 'selected' : '' ?>><?= h(ucfirst($stKey)) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Date From</label>
+        <input type="date" name="adate_from" value="<?= h($af['adate_from']) ?>" />
+      </div>
+      <div class="filter-group">
+        <label>Date To</label>
+        <input type="date" name="adate_to" value="<?= h($af['adate_to']) ?>" />
+      </div>
+      <div class="filter-actions">
+        <button type="submit" class="btn-filter">Apply</button>
+        <a href="?tab=applications" class="btn-reset">Reset</a>
+      </div>
+    </div>
+  </form>
 
   <div class="tbl-wrap">
-    <table id="sectorTable">
+    <table>
       <thead>
-        <tr><th>Sector Name</th><th>Companies Linked</th><th>Actions</th></tr>
+        <tr>
+          <th style="width:36px;"></th>
+          <th>Applicant</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Actions</th>
+        </tr>
       </thead>
       <tbody>
-        <?php if (!$sectors): ?>
-          <tr class="empty-row"><td colspan="3">No sectors yet.</td></tr>
+        <?php if (!$applications): ?>
+          <tr class="empty-row"><td colspan="6">No applications found.</td></tr>
         <?php else: ?>
-          <?php foreach ($sectors as $sec): ?>
+          <?php foreach ($applications as $i => $ap): $aid = (int)$ap['application_id']; ?>
           <tr>
-            <td><?= h($sec['sector_name']) ?></td>
-            <td><span class="badge"><?= (int)$sec['company_count'] ?></span></td>
+            <td><button class="btn-expand" onclick="toggleDetail('a<?= $aid ?>')" title="Show details">▸</button></td>
+            <td><strong><?= h($ap['first_name'] . ' ' . $ap['last_name']) ?></strong><br><span style="color:#666;font-size:0.84rem;"><?= h($ap['email']) ?></span></td>
+            <td><?= h($ap['role_title']) ?></td>
+            <td>
+              <span class="badge st-<?= h($ap['status']) ?>" id="apbadge-<?= $aid ?>"><?= h($ap['status']) ?></span><br>
+              <select onchange="updateApplicationStatus(<?= $aid ?>, this)" data-prev="<?= h($ap['status']) ?>" style="margin-top:4px;">
+                <?php foreach (JOB_APP_STATUSES as $stKey): ?>
+                  <option value="<?= h($stKey) ?>" <?= $ap['status'] === $stKey ? 'selected' : '' ?>><?= h(ucfirst($stKey)) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </td>
+            <td style="color:#666;font-size:0.84rem;white-space:nowrap;"><?= h(date('d M Y', strtotime($ap['submitted_at']))) ?></td>
             <td>
               <div class="actions">
-                <button class="btn-edit" onclick='openEditSector(<?= (int)$sec['sector_id'] ?>, <?= jattr($sec['sector_name']) ?>)'>Rename</button>
-                <button class="btn-delete" onclick="deleteSector(<?= (int)$sec['sector_id'] ?>, this)">Delete</button>
+                <button class="btn-delete" onclick="deleteApplication(<?= $aid ?>, this)">Delete</button>
               </div>
             </td>
           </tr>
-          <?php endforeach; ?>
-        <?php endif; ?>
-      </tbody>
-    </table>
-  </div>
-
-<?php /* ═══════════════ STAGES ═══════════════ */ elseif ($tab === 'stages'): ?>
-
-  <div class="section-header">
-    <div class="section-title">Investment Stages <span class="section-count"><?= count($stages) ?> total</span></div>
-    <button class="btn-add" onclick="openAddStage()">+ Add Stage</button>
-  </div>
-
-  <div style="margin-bottom:12px;">
-    <input type="text" id="stageSearch" placeholder="Search stages…" oninput="filterTable('stageTable', this.value)"
-      style="padding:8px 12px;border:1px solid #ccc;border-radius:3px;font-size:0.88rem;width:260px;outline:none;" />
-  </div>
-
-  <div class="tbl-wrap">
-    <table id="stageTable">
-      <thead>
-        <tr><th>Stage Name</th><th>Submissions</th><th>Actions</th></tr>
-      </thead>
-      <tbody>
-        <?php if (!$stages): ?>
-          <tr class="empty-row"><td colspan="3">No stages yet.</td></tr>
-        <?php else: ?>
-          <?php foreach ($stages as $st): ?>
-          <tr>
-            <td><?= h($st['stage_name']) ?></td>
-            <td><span class="badge badge-gold"><?= (int)$st['submission_count'] ?></span></td>
-            <td>
-              <div class="actions">
-                <button class="btn-edit" onclick='openEditStage(<?= (int)$st['stage_id'] ?>, <?= jattr($st['stage_name']) ?>)'>Rename</button>
-                <button class="btn-delete" onclick="deleteStage(<?= (int)$st['stage_id'] ?>, this)">Delete</button>
+          <tr class="detail-row" id="detail-a<?= $aid ?>">
+            <td colspan="6">
+              <div class="detail-grid">
+                <div class="detail-field"><strong>Phone</strong><?= h($ap['phone'] ?: '—') ?></div>
+                <div class="detail-field"><strong>CV / LinkedIn</strong><?php if (!empty($ap['profile_url']) && preg_match('#^https?://#i', $ap['profile_url'])): ?><a href="<?= h($ap['profile_url']) ?>" target="_blank" rel="noopener noreferrer"><?= h($ap['profile_url']) ?></a><?php else: ?>—<?php endif; ?></div>
+                <div class="detail-field"><strong>Status Updated</strong><span id="apupd-<?= $aid ?>"><?= h($ap['status_updated_at'] ?: '—') ?></span></div>
+                <div class="detail-field pitch-text"><strong>Message</strong><?= nl2br(h($ap['cover_note'] ?: '—')) ?></div>
+                <div class="detail-field notes-box">
+                  <strong>Internal Notes</strong>
+                  <textarea id="apnotes-<?= $aid ?>" maxlength="5000" placeholder="Private notes (not visible to applicants)"><?= h($ap['notes'] ?? '') ?></textarea>
+                  <button class="btn-edit" onclick="saveApplicationNotes(<?= $aid ?>, this)">Save Notes</button>
+                </div>
               </div>
             </td>
           </tr>
@@ -820,7 +847,15 @@ $nlExportQs  = http_build_query(array_filter(['type' => 'subscribers'] + $nf, fn
       <div class="form-group"><label>Website</label><input type="url" id="sCompanyWebsite" placeholder="https://" /></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label>Sector</label><input type="text" id="sSectorName" placeholder="e.g. HealthTech" /></div>
+      <div class="form-group">
+        <label>Sector</label>
+        <select id="sSectorName">
+          <option value="">Select sector…</option>
+          <?php foreach ($allSectors as $sec): ?>
+            <option value="<?= h($sec['sector_name']) ?>"><?= h($sec['sector_name']) ?></option>
+          <?php endforeach; ?>
+        </select>
+      </div>
       <div class="form-group">
         <label>Stage</label>
         <select id="sStageName">
@@ -892,42 +927,6 @@ $nlExportQs  = http_build_query(array_filter(['type' => 'subscribers'] + $nf, fn
   </div>
 </dialog>
 
-<!-- Add / Edit Sector -->
-<dialog id="dlgSector">
-  <div class="modal-header">
-    <span class="modal-title" id="dlgSectorTitle">Add Sector</span>
-    <button class="modal-close" onclick="document.getElementById('dlgSector').close()">×</button>
-  </div>
-  <div class="modal-body">
-    <input type="hidden" id="secId" />
-    <div class="form-row full">
-      <div class="form-group"><label>Sector Name *</label><input type="text" id="secName" /></div>
-    </div>
-  </div>
-  <div class="modal-footer">
-    <button class="btn-cancel" onclick="document.getElementById('dlgSector').close()">Cancel</button>
-    <button class="btn-save" onclick="saveSector()">Save</button>
-  </div>
-</dialog>
-
-<!-- Add / Edit Stage -->
-<dialog id="dlgStage">
-  <div class="modal-header">
-    <span class="modal-title" id="dlgStageTitle">Add Stage</span>
-    <button class="modal-close" onclick="document.getElementById('dlgStage').close()">×</button>
-  </div>
-  <div class="modal-body">
-    <input type="hidden" id="stgId" />
-    <div class="form-row full">
-      <div class="form-group"><label>Stage Name *</label><input type="text" id="stgName" /></div>
-    </div>
-  </div>
-  <div class="modal-footer">
-    <button class="btn-cancel" onclick="document.getElementById('dlgStage').close()">Cancel</button>
-    <button class="btn-save" onclick="saveStage()">Save</button>
-  </div>
-</dialog>
-
 <!-- ══════════════════════════════════════════════════════════════
      JAVASCRIPT
 ═══════════════════════════════════════════════════════════════ -->
@@ -947,14 +946,6 @@ function toggleDetail(i) {
   const btn = row.previousElementSibling.querySelector('.btn-expand');
   const open = row.classList.toggle('open');
   btn.textContent = open ? '▾' : '▸';
-}
-
-// ── Client-side table search (sectors / stages) ───────────────────
-function filterTable(tableId, query) {
-  const q = query.toLowerCase();
-  document.querySelectorAll('#' + tableId + ' tbody tr').forEach(tr => {
-    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
-  });
 }
 
 // ── Generic AJAX post to actions.php ─────────────────────────────
@@ -1156,92 +1147,47 @@ async function deleteSubscriber(id, btn) {
 }
 
 // ─────────────────────────────────────────────────────────────────
-// SECTORS
+// JOB APPLICATIONS
 // ─────────────────────────────────────────────────────────────────
 
-function openAddSector() {
-  document.getElementById('dlgSectorTitle').textContent = 'Add Sector';
-  document.getElementById('secId').value   = '';
-  document.getElementById('secName').value = '';
-  document.getElementById('dlgSector').showModal();
+async function updateApplicationStatus(id, sel) {
+  const prev = sel.dataset.prev;
+  try {
+    const res = await postAction({ action: 'update_application_status', application_id: id, status: sel.value });
+    if (res.success) {
+      const badge = document.getElementById('apbadge-' + id);
+      badge.className = 'badge st-' + sel.value;
+      badge.textContent = sel.value;
+      sel.dataset.prev = sel.value;
+      const upd = document.getElementById('apupd-' + id);
+      if (upd && res.updated_at) upd.textContent = res.updated_at;
+      toast('Status updated.');
+      setTimeout(() => location.reload(), 700); // refresh counts
+    } else {
+      toast(res.message, 'error');
+      if (prev) sel.value = prev;
+    }
+  } catch (e) { toast('Network error. Please try again.', 'error'); }
 }
 
-function openEditSector(id, name) {
-  document.getElementById('dlgSectorTitle').textContent = 'Rename Sector';
-  document.getElementById('secId').value   = id;
-  document.getElementById('secName').value = name;
-  document.getElementById('dlgSector').showModal();
+async function saveApplicationNotes(id, btn) {
+  btn.disabled = true;
+  try {
+    const res = await postAction({ action: 'save_application_notes', application_id: id, notes: document.getElementById('apnotes-' + id).value });
+    toast(res.message, res.success ? 'success' : 'error');
+  } catch (e) { toast('Network error. Please try again.', 'error'); }
+  btn.disabled = false;
 }
 
-async function saveSector() {
-  const id = document.getElementById('secId').value;
-  const data = {
-    action:      id ? 'edit_sector' : 'add_sector',
-    sector_id:   id,
-    sector_name: document.getElementById('secName').value,
-  };
-  const res = await postAction(data);
+async function deleteApplication(id, btn) {
+  if (!confirm('Delete this application?')) return;
+  const res = await postAction({ action: 'delete_application', application_id: id });
   if (res.success) {
-    document.getElementById('dlgSector').close();
-    toast(res.message);
-    setTimeout(() => location.reload(), 900);
-  } else {
-    toast(res.message, 'error');
-  }
-}
-
-async function deleteSector(id, btn) {
-  if (!confirm('Delete this sector?')) return;
-  const res = await postAction({ action: 'delete_sector', sector_id: id });
-  if (res.success) {
-    btn.closest('tr').remove();
-    toast('Sector deleted.');
-  } else {
-    toast(res.message, 'error');
-  }
-}
-
-// ─────────────────────────────────────────────────────────────────
-// STAGES
-// ─────────────────────────────────────────────────────────────────
-
-function openAddStage() {
-  document.getElementById('dlgStageTitle').textContent = 'Add Stage';
-  document.getElementById('stgId').value   = '';
-  document.getElementById('stgName').value = '';
-  document.getElementById('dlgStage').showModal();
-}
-
-function openEditStage(id, name) {
-  document.getElementById('dlgStageTitle').textContent = 'Rename Stage';
-  document.getElementById('stgId').value   = id;
-  document.getElementById('stgName').value = name;
-  document.getElementById('dlgStage').showModal();
-}
-
-async function saveStage() {
-  const id = document.getElementById('stgId').value;
-  const data = {
-    action:     id ? 'edit_stage' : 'add_stage',
-    stage_id:   id,
-    stage_name: document.getElementById('stgName').value,
-  };
-  const res = await postAction(data);
-  if (res.success) {
-    document.getElementById('dlgStage').close();
-    toast(res.message);
-    setTimeout(() => location.reload(), 900);
-  } else {
-    toast(res.message, 'error');
-  }
-}
-
-async function deleteStage(id, btn) {
-  if (!confirm('Delete this stage?')) return;
-  const res = await postAction({ action: 'delete_stage', stage_id: id });
-  if (res.success) {
-    btn.closest('tr').remove();
-    toast('Stage deleted.');
+    const row = btn.closest('tr');
+    const detail = row.nextElementSibling;
+    if (detail && detail.classList.contains('detail-row')) detail.remove();
+    row.remove();
+    toast('Application deleted.');
   } else {
     toast(res.message, 'error');
   }

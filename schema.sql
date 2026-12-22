@@ -172,3 +172,38 @@ CREATE TABLE IF NOT EXISTS Page_View (
     INDEX idx_pv_path (path),
     INDEX idx_pv_time (viewed_at)
 );
+
+-- Open roles shown on careers.html
+CREATE TABLE IF NOT EXISTS Job_Opening (
+    job_id           INT AUTO_INCREMENT PRIMARY KEY,
+    slug             VARCHAR(120) NOT NULL,
+    title            VARCHAR(150) NOT NULL,
+    category         VARCHAR(30)  NOT NULL,
+    employment_type  VARCHAR(50)  NOT NULL,
+    location         VARCHAR(100) NOT NULL,
+    description      TEXT,
+    sort_order       INT NOT NULL DEFAULT 0,
+    is_open          TINYINT(1) NOT NULL DEFAULT 1,
+    posted_at        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_job_slug (slug)
+);
+
+-- Job applications sent from the careers page (job_id is empty for a general application)
+CREATE TABLE IF NOT EXISTS Job_Application (
+    application_id    INT AUTO_INCREMENT PRIMARY KEY,
+    job_id            INT NULL,
+    role_title        VARCHAR(150) NOT NULL,
+    first_name        VARCHAR(100) NOT NULL,
+    last_name         VARCHAR(100) NOT NULL,
+    email             VARCHAR(255) NOT NULL,
+    phone             VARCHAR(50) NULL,
+    profile_url       VARCHAR(255) NULL,
+    cover_note        TEXT NULL,
+    status            ENUM('new','reviewing','interview','offer','rejected') NOT NULL DEFAULT 'new',
+    notes             TEXT NULL,
+    status_updated_at DATETIME NULL,
+    submitted_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_ja_status (status),
+    INDEX idx_ja_submitted (submitted_at),
+    FOREIGN KEY (job_id) REFERENCES Job_Opening(job_id) ON DELETE SET NULL
+);

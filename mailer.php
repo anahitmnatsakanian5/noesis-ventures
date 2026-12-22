@@ -148,7 +148,7 @@ function render_page(string $title, string $heading, string $bodyHtml, int $stat
         . '<header class="navbar"><a href="index.html" class="logo"><img src="Pictures/N_logo.png" alt="Noesis Ventures Logo" class="logo-icon" /><h1>OESIS VENTURES</h1></a>'
         . '<nav class="nav-links"><ul>'
         . '<li><a href="about.html">About</a></li><li><a href="portfolio.html">Portfolio</a></li><li><a href="team.html">Team</a></li>'
-        . '<li><a href="news.html">News</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Contact</a></li>'
+        . '<li><a href="news.html">News</a></li><li><a href="careers.html">Careers</a></li><li><a href="contact.html">Application</a></li>'
         . '</ul></nav></header>'
         . '<main id="main" class="careers-main"><section class="careers-hero"><h2>' . $h . '</h2></section>'
         . '<section class="prose-section"><div class="prose">' . $bodyHtml . '<p><a href="index.html">Back to the home page</a></p></div></section></main>'
